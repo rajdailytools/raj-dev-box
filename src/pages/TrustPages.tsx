@@ -1,6 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { CheckCircle2, ChevronRight, Mail, Send, Shield, Terminal } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, Mail } from 'lucide-react';
 import {
   CONTACT_EMAIL,
   FOUNDER_NAME,
@@ -9,56 +8,39 @@ import {
   SITE_URL,
   SeoHead,
   buildBreadcrumbSchema,
-  buildOrganizationSchema,
 } from '../components/SeoHead';
 
-function InfoPageShell({
+function PageShell({
   title,
-  eyebrow,
-  description,
   path,
+  description,
+  heading,
   children,
 }: {
   title: string;
-  eyebrow: string;
-  description: string;
   path: string;
+  description: string;
+  heading: string;
   children: React.ReactNode;
 }) {
-  const schemas = useMemo(
-    () => [
-      buildOrganizationSchema(),
-      buildBreadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: title, path },
-      ]),
-    ],
-    [title, path]
-  );
-
   return (
     <>
-      <SeoHead title={`${title} | ${SITE_NAME}`} description={description} path={path} schemas={schemas} />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-          <Link to="/" className="hover:text-[#7C3AED] dark:hover:text-[#A78BFA]">
-            Home
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#1E1B4B] dark:text-white font-semibold">{title}</span>
-        </nav>
-
-        <header className="space-y-3">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#A78BFA]">
-            {eyebrow}
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1E1B4B] dark:text-white">
-            {title}
-          </h1>
-          <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">{description}</p>
-        </header>
-
-        <div className="rounded-[26px] bg-white dark:bg-[#171133] border border-violet-100 dark:border-violet-900/50 p-6 sm:p-10 shadow-sm space-y-6 text-sm sm:text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+      <SeoHead
+        title={`${title} | ${SITE_NAME}`}
+        description={description}
+        path={path}
+        schemas={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: heading, path },
+          ]),
+        ]}
+      />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6">
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1220] dark:text-white">
+          {heading}
+        </h1>
+        <div className="rounded-[24px] border border-[#DCE4EF] dark:border-slate-800 bg-white dark:bg-[#111827] p-6 sm:p-10 space-y-5 text-sm sm:text-[15px] leading-relaxed text-[#64748B] dark:text-slate-300">
           {children}
         </div>
       </div>
@@ -66,376 +48,179 @@ function InfoPageShell({
   );
 }
 
-/* 1. ABOUT US */
 export function AboutPage() {
   return (
-    <InfoPageShell
+    <PageShell
       title="About Us"
-      eyebrow="RajToolBox Network"
-      description="Learn about RajDevBox, our client-side privacy philosophy, and founder Raj Singh Sengar."
       path="/about"
+      description="Learn about RajDevBox, founded by Raj Singh Sengar as part of the RajToolBox Network — a fast, tools-only developer utility platform."
+      heading="About RajDevBox"
     >
-      <section className="space-y-3">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          Mission: Code Smarter. Build Faster.
-        </h2>
-        <p>
-          <strong>RajDevBox</strong> ({SITE_URL}) is a dedicated suite of 18+ free online developer
-          utilities created to make daily software engineering faster, cleaner, and strictly private.
-          As the programming and web development branch of the <strong>{NETWORK_NAME}</strong>,
-          RajDevBox shares the same distraction-free layout, mobile responsiveness, and local
-          browser execution architecture pioneered by RajToolBox.
-        </p>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          Founder &amp; Stewardship
-        </h2>
-        <div className="p-5 rounded-2xl bg-[#F5F3FF] dark:bg-[#100B24] border border-violet-100 dark:border-violet-900/60 flex items-start gap-4">
-          <div className="w-11 h-11 rounded-2xl bg-[#7C3AED] text-white flex items-center justify-center shrink-0">
-            <Terminal className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-base font-bold text-[#1E1B4B] dark:text-white">{FOUNDER_NAME}</p>
-            <p className="text-xs font-semibold text-[#7C3AED] dark:text-[#A78BFA]">
-              Founder &amp; Creator &middot; {NETWORK_NAME}
-            </p>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              Built with a commitment to fast, honest, client-side tools powered by real industry
-              engines—Prettier, Terser, native Web Crypto API, and strict RFC parsers—without
-              uploading developer source code to third-party servers.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          What Makes RajDevBox Different
-        </h2>
-        <ul className="list-disc pl-5 space-y-2">
-          <li>
-            <strong>100% Client-Side Execution:</strong> Formatting, validation, minification,
-            encoding, regex matching, UUID generation, and SHA hashing run locally in your browser.
-          </li>
-          <li>
-            <strong>Genuine Open Engines:</strong> Real Prettier AST formatting, real Terser ES6+
-            minification, and hardware-accelerated Web Crypto SubtleCrypto digests.
-          </li>
-          <li>
-            <strong>Zero Accounts or Tracking Paywalls:</strong> Open any utility immediately on
-            desktop or mobile with optional local bookmarks and dark mode.
-          </li>
-        </ul>
-      </section>
-    </InfoPageShell>
+      <p>
+        <strong className="text-[#172033] dark:text-white">RajDevBox</strong> ({SITE_URL}) is a free, privacy-first, tools-only developer utilities platform founded by{' '}
+        <strong className="text-[#172033] dark:text-white">{FOUNDER_NAME}</strong> as part of the{' '}
+        <strong className="text-[#172033] dark:text-white">{NETWORK_NAME}</strong>.
+      </p>
+      <p>
+        Our mission is simple: help programmers, web developers, QA engineers, and data analysts format, validate, convert, encode, decode, diff, and minify code instantaneously inside their browser—without sign-ups, bloated ads, or uploading confidential payloads to third-party servers.
+      </p>
+      <p>
+        Across 10 developer regions (India, United States, United Kingdom, Canada, Australia, Germany, France, United Arab Emirates, Singapore, and Japan), RajDevBox pairs regional locale and timezone context with 29 fast client-side utilities.
+      </p>
+      <p>
+        As part of our network standard, <strong className="text-[#172033] dark:text-white">rajdevbox.online</strong> focuses exclusively on functional developer tools. Long-form tutorials, guides, and programming references are organized separately on RajDevBox.info.
+      </p>
+    </PageShell>
   );
 }
 
-/* 2. CONTACT US */
 export function ContactPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState('Tool Feedback');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      setError('Please complete your name, email address, and message.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Please provide a valid email address.');
-      return;
-    }
+    if (!name.trim() || !email.trim() || !message.trim()) return;
     setSubmitted(true);
   };
 
   return (
-    <InfoPageShell
+    <PageShell
       title="Contact Us"
-      eyebrow="Get in Touch"
-      description="Reach out to Raj Singh Sengar and the RajDevBox team for bug reports, feature requests, or tool suggestions."
       path="/contact"
+      description="Contact RajDevBox and founder Raj Singh Sengar for tool requests, bug reports, or partnerships."
+      heading="Contact Us"
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="p-5 rounded-2xl bg-[#F5F3FF] dark:bg-[#100B24] border border-violet-100 dark:border-violet-900/60 space-y-2">
-          <Mail className="w-5 h-5 text-[#7C3AED] dark:text-[#A78BFA]" />
-          <h2 className="text-base font-bold text-[#1E1B4B] dark:text-white">Direct Email</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-300">
-            For direct inquiries, bug reports, or partnership questions:
-          </p>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="inline-block font-mono text-sm font-semibold text-[#7C3AED] dark:text-[#A78BFA] hover:underline"
-          >
-            {CONTACT_EMAIL}
-          </a>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-[#F5F3FF] dark:bg-[#100B24] border border-violet-100 dark:border-violet-900/60 space-y-2">
-          <Shield className="w-5 h-5 text-[#06B6D4]" />
-          <h2 className="text-base font-bold text-[#1E1B4B] dark:text-white">Publisher Info</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-300">
-            Founder: <strong>{FOUNDER_NAME}</strong>
-            <br />
-            Platform: <strong>{SITE_NAME}</strong> ({NETWORK_NAME})
-          </p>
-        </div>
-      </div>
+      <p>
+        Have a suggestion for a new developer utility, spotted an edge case in a formatter, or want to reach our team? Write to us directly at{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-1 font-semibold text-[#2563EB] dark:text-[#22D3EE] hover:underline">
+          <Mail className="w-4 h-4" />
+          {CONTACT_EMAIL}
+        </a>
+        .
+      </p>
 
       {submitted ? (
-        <div className="p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900/60 space-y-3">
-          <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-bold text-base">
-            <CheckCircle2 className="w-5 h-5" />
-            <span>Message Prepared Successfully</span>
-          </div>
-          <p className="text-sm text-slate-700 dark:text-slate-200">
-            Thank you, <strong>{name}</strong>. Because RajDevBox runs 100% client-side without
-            collecting form data on a remote backend, click below to open your email client with
-            your formatted message ready to send to {CONTACT_EMAIL}.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-1">
-            <a
-              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                `[RajDevBox] ${topic} from ${name}`
-              )}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold"
-            >
-              <Send className="w-4 h-4" />
-              <span>Send via Email Client</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => {
-                setSubmitted(false);
-                setName('');
-                setEmail('');
-                setMessage('');
-              }}
-              className="px-4 py-2.5 rounded-2xl bg-white dark:bg-[#171133] border border-violet-200 dark:border-violet-800 text-xs font-semibold text-[#1E1B4B] dark:text-white"
-            >
-              Write Another Message
-            </button>
+        <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/30 p-5 text-emerald-700 dark:text-emerald-300 flex items-start gap-3">
+          <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-bold">Thank you, {name}!</p>
+            <p className="text-xs sm:text-sm">
+              Your note has been recorded locally in this preview. For live email delivery, please email {CONTACT_EMAIL} directly.
+            </p>
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2" noValidate>
-          <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">Send a Message</h2>
+        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label htmlFor="c-name" className="block text-xs font-semibold text-slate-500">
-                Your Name
-              </label>
+            <label className="block space-y-1 text-xs font-semibold text-[#172033] dark:text-slate-200">
+              <span>Name</span>
               <input
-                id="c-name"
-                type="text"
+                required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Jane Developer"
-                className="w-full px-4 py-3 rounded-2xl bg-[#F5F3FF]/60 dark:bg-[#100B24] border border-violet-200 dark:border-violet-800 text-sm text-[#1E1B4B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
+                className="w-full rounded-xl border border-[#DCE4EF] dark:border-slate-700 bg-[#F4F8FF] dark:bg-[#0B1220] px-3 py-2.5 text-sm text-[#172033] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]/50"
               />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="c-email" className="block text-xs font-semibold text-slate-500">
-                Email Address
-              </label>
+            </label>
+            <label className="block space-y-1 text-xs font-semibold text-[#172033] dark:text-slate-200">
+              <span>Email</span>
               <input
-                id="c-email"
+                required
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full px-4 py-3 rounded-2xl bg-[#F5F3FF]/60 dark:bg-[#100B24] border border-violet-200 dark:border-violet-800 text-sm text-[#1E1B4B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
+                className="w-full rounded-xl border border-[#DCE4EF] dark:border-slate-700 bg-[#F4F8FF] dark:bg-[#0B1220] px-3 py-2.5 text-sm text-[#172033] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]/50"
               />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="c-topic" className="block text-xs font-semibold text-slate-500">
-              Topic
             </label>
-            <select
-              id="c-topic"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              className="w-full px-4 py-3 rounded-2xl bg-[#F5F3FF]/60 dark:bg-[#100B24] border border-violet-200 dark:border-violet-800 text-sm text-[#1E1B4B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
-            >
-              <option>Tool Feedback</option>
-              <option>Bug Report</option>
-              <option>Suggest a New Developer Tool</option>
-              <option>General Inquiry</option>
-            </select>
           </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="c-msg" className="block text-xs font-semibold text-slate-500">
-              Message
-            </label>
+          <label className="block space-y-1 text-xs font-semibold text-[#172033] dark:text-slate-200">
+            <span>Message</span>
             <textarea
-              id="c-msg"
+              required
               rows={5}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Tell us how we can improve RajDevBox..."
-              className="w-full px-4 py-3 rounded-2xl bg-[#F5F3FF]/60 dark:bg-[#100B24] border border-violet-200 dark:border-violet-800 text-sm text-[#1E1B4B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
+              className="w-full rounded-xl border border-[#DCE4EF] dark:border-slate-700 bg-[#F4F8FF] dark:bg-[#0B1220] px-3 py-2.5 text-sm text-[#172033] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]/50"
             />
-          </div>
-
-          {error && <p className="text-xs font-semibold text-red-600 dark:text-red-400">{error}</p>}
-
+          </label>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-sm font-semibold shadow-md shadow-violet-600/20"
+            className="rounded-xl bg-gradient-to-r from-[#2563EB] to-[#8B5CF6] hover:from-[#1D4ED8] hover:to-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white"
           >
-            <Send className="w-4 h-4" />
-            <span>Prepare Message</span>
+            Send Message
           </button>
         </form>
       )}
-    </InfoPageShell>
+    </PageShell>
   );
 }
 
-/* 3. PRIVACY POLICY */
 export function PrivacyPolicyPage() {
   return (
-    <InfoPageShell
+    <PageShell
       title="Privacy Policy"
-      eyebrow="Client-Side Privacy First"
-      description="How RajDevBox protects your privacy by running all 18 developer tools locally inside your browser."
       path="/privacy-policy"
+      description="Privacy policy detailing client-side code processing and localStorage preferences on RajDevBox."
+      heading="Privacy Policy"
     >
-      <p className="text-xs font-semibold text-slate-400">Effective Date: January 1, 2026</p>
-
-      <section className="space-y-2.5">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          1. Local Client-Side Code Processing
-        </h2>
-        <p>
-          RajDevBox ({SITE_URL}), operated by {FOUNDER_NAME} as part of the {NETWORK_NAME}, is
-          engineered so that all source code, JSON payloads, HTML/CSS/JavaScript snippets, Base64
-          strings, URLs, regular expressions, UUIDs, timestamps, and cryptographic SHA hashes are
-          processed strictly inside your local web browser. We do not transmit, log, or store
-          user-entered source code on remote servers.
-        </p>
-      </section>
-
-      <section className="space-y-2.5">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          2. Browser Local Storage
-        </h2>
-        <p>
-          To enhance usability without requiring accounts or cookies, RajDevBox stores only two
-          lightweight preferences in your browser&rsquo;s <code>localStorage</code>: your light/dark
-          theme selection (<code>rajdevbox_theme</code>) and the list of tools you choose to
-          bookmark (<code>rajdevbox_bookmarks</code>). You can clear this data at any time via your
-          browser settings.
-        </p>
-      </section>
-
-      <section className="space-y-2.5">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          3. External Fonts &amp; Contact Emails
-        </h2>
-        <p>
-          Interface typography (Plus Jakarta Sans and JetBrains Mono) may load from Google Fonts.
-          If you voluntarily send an email to {CONTACT_EMAIL}, we use your email solely to respond
-          to your inquiry and never sell or rent contact details to third parties.
-        </p>
-      </section>
-    </InfoPageShell>
+      <p>
+        All code, JSON, XML, SQL, CSV, text diffs, Base64 strings, hashes, and JWT tokens entered into RajDevBox tools are processed <strong>strictly inside your browser</strong>. We do not transmit, log, or store your tool inputs on any backend server.
+      </p>
+      <h2 className="text-lg font-bold text-[#0B1220] dark:text-white">Local Browser Storage (localStorage)</h2>
+      <p>To remember your UI preferences without cookies or accounts, RajDevBox optionally stores only the following keys on your device:</p>
+      <ul className="list-disc pl-5 space-y-1.5 font-mono text-xs sm:text-sm">
+        <li><code>rajdevbox_theme</code> — Light or dark mode preference.</li>
+        <li><code>rajdevbox_bookmarks</code> — Your bookmarked tool slugs.</li>
+        <li><code>rajdevbox_remember_country</code> — Whether you opted in to "Remember My Country".</li>
+        <li><code>rajdevbox_country</code> — Your selected developer region slug (stored only when opted in).</li>
+      </ul>
+      <p>
+        You may clear these keys at any time through your browser settings or via the "All Countries" control on RajDevBox.
+      </p>
+      <p>
+        Questions? Contact <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#2563EB] dark:text-[#22D3EE] hover:underline">{CONTACT_EMAIL}</a>.
+      </p>
+    </PageShell>
   );
 }
 
-/* 4. TERMS AND CONDITIONS */
 export function TermsPage() {
   return (
-    <InfoPageShell
+    <PageShell
       title="Terms and Conditions"
-      eyebrow="Usage Terms"
-      description="Terms governing your use of RajDevBox online developer utilities and technical guides."
       path="/terms"
+      description="Terms and conditions for using RajDevBox free online developer tools."
+      heading="Terms and Conditions"
     >
-      <p className="text-xs font-semibold text-slate-400">Effective Date: January 1, 2026</p>
-
-      <section className="space-y-2.5">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          1. Acceptance of Terms
-        </h2>
-        <p>
-          By accessing {SITE_URL} (&ldquo;RajDevBox&rdquo;), owned by {FOUNDER_NAME} under the{' '}
-          {NETWORK_NAME}, you agree to these Terms and Conditions. All developer utilities and
-          educational articles are provided free of charge for lawful personal, educational, and
-          commercial engineering workflows.
-        </p>
-      </section>
-
-      <section className="space-y-2.5">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          2. User Responsibility
-        </h2>
-        <p>
-          You retain full ownership of any code or text processed through RajDevBox. Before
-          deploying formatted, minified, or transformed code to production systems, you are
-          responsible for testing outputs in your staging environment and keeping version-controlled
-          backups of original source files.
-        </p>
-      </section>
-
-      <section className="space-y-2.5">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          3. Intellectual Property
-        </h2>
-        <p>
-          The RajDevBox brand identity, logo, original documentation, and 30 technical articles are
-          copyrighted by {FOUNDER_NAME} ({NETWORK_NAME}). Open-source formatting and minification
-          libraries (including Prettier and Terser) remain under their respective open-source
-          licenses.
-        </p>
-      </section>
-    </InfoPageShell>
+      <p>
+        By accessing {SITE_URL}, you agree to use these free client-side developer utilities responsibly and in compliance with applicable laws.
+      </p>
+      <p>
+        Tools are provided "as is" without warranties of any kind. Always verify formatted, minified, converted, or decoded outputs before deploying them into production systems, financial applications, or security-sensitive environments.
+      </p>
+      <p>
+        Note that the JWT Decoder inspects Base64URL payloads locally only and does not cryptographically verify token signatures.
+      </p>
+    </PageShell>
   );
 }
 
-/* 5. DISCLAIMER */
 export function DisclaimerPage() {
   return (
-    <InfoPageShell
+    <PageShell
       title="Disclaimer"
-      eyebrow="Technical Notice"
-      description="Important technical disclaimers regarding client-side code utilities, minifiers, and cryptographic tools on RajDevBox."
       path="/disclaimer"
+      description="Important technical disclaimer regarding client-side formatting, JWT inspection, and hashing on RajDevBox."
+      heading="Disclaimer"
     >
-      <section className="space-y-2.5">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          1. As-Is Utility Provision
-        </h2>
-        <p>
-          All tools and guides on RajDevBox ({SITE_URL}), founded by {FOUNDER_NAME} as part of the{' '}
-          {NETWORK_NAME}, are provided on an &ldquo;as is&rdquo; basis for developer productivity
-          and educational reference. While we use respected open-source libraries such as Prettier,
-          Terser, and native Web Crypto APIs, we make no warranty that every edge-case syntax or
-          proprietary language extension will transform without review.
-        </p>
-      </section>
-
-      <section className="space-y-2.5">
-        <h2 className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">
-          2. Encoding vs. Security Advisory
-        </h2>
-        <p>
-          Base64 and URL encoding are reversible data representation formats, not encryption.
-          Similarly, SHA-256, SHA-384, and SHA-512 are one-way cryptographic hash functions intended
-          for integrity checks—not standalone unsalted password storage. Always follow modern
-          security standards when protecting credentials.
-        </p>
-      </section>
-    </InfoPageShell>
+      <p>
+        RajDevBox is a tools-only developer utility platform maintained by {FOUNDER_NAME} ({NETWORK_NAME}). Outputs generated by client-side parsers, formatters, minifiers, converters, and regular expression testers should be reviewed before production release.
+      </p>
+      <p>
+        Base64 encoding, URL encoding, and HTML entity escaping are reversible text transformations—never encryption. Cryptographic SHA hashes are strictly one-way digests.
+      </p>
+    </PageShell>
   );
 }

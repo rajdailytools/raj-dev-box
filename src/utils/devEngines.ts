@@ -48,7 +48,6 @@ export interface JsonValidationResult {
   line?: number;
   column?: number;
   snippet?: string;
-  pointerOffset?: number;
   stats?: {
     rootType: string;
     totalKeys: number;
@@ -98,7 +97,13 @@ export function validateJsonWithDetails(input: string): JsonValidationResult {
   try {
     const parsed = JSON.parse(input);
     const rootType =
-      parsed === null ? 'null' : Array.isArray(parsed) ? 'Array' : typeof parsed === 'object' ? 'Object' : typeof parsed;
+      parsed === null
+        ? 'null'
+        : Array.isArray(parsed)
+        ? 'Array'
+        : typeof parsed === 'object'
+        ? 'Object'
+        : typeof parsed;
     const structure = inspectJsonStructure(parsed, 1);
     return {
       valid: true,
@@ -113,13 +118,11 @@ export function validateJsonWithDetails(input: string): JsonValidationResult {
     let line: number | undefined;
     let column: number | undefined;
 
-    // Match "line X column Y" (Firefox / modern V8)
     const lineColMatch = message.match(/line\s+(\d+)\s+column\s+(\d+)/i);
     if (lineColMatch) {
       line = Number(lineColMatch[1]);
       column = Number(lineColMatch[2]);
     } else {
-      // Match "position N" (V8 / Chrome)
       const posMatch = message.match(/position\s+(\d+)/i);
       if (posMatch) {
         const pos = Number(posMatch[1]);
@@ -131,12 +134,10 @@ export function validateJsonWithDetails(input: string): JsonValidationResult {
     }
 
     let snippet: string | undefined;
-    let pointerOffset: number | undefined;
     if (line !== undefined) {
       const allLines = input.split('\n');
-      const idx = Math.min(Math.max(line - 1, 0), allLines.length - 1);
+      const idx = Math.max(0, Math.min(allLines.length - 1, line - 1));
       snippet = allLines[idx];
-      pointerOffset = Math.max((column ?? 1) - 1, 0);
     }
 
     return {
@@ -145,178 +146,119 @@ export function validateJsonWithDetails(input: string): JsonValidationResult {
       line,
       column,
       snippet,
-      pointerOffset,
     };
   }
 }
 
-export async function formatHtmlWithPrettier(
-  code: string,
-  opts: { tabWidth: number; useTabs: boolean; printWidth: number }
-): Promise<string> {
+export async function formatHtmlCode(code: string, tabWidth = 2): Promise<string> {
   return prettier.format(code, {
     parser: 'html',
-    plugins: [prettierPluginHtml],
-    tabWidth: opts.tabWidth,
-    useTabs: opts.useTabs,
-    printWidth: opts.printWidth,
+    plugins: [prettierPluginHtml, prettierPluginPostcss, prettierPluginBabel, prettierPluginEstree],
+    tabWidth,
+    useTabs: false,
+    htmlWhitespaceSensitivity: 'css',
   });
 }
 
-export async function formatCssWithPrettier(
-  code: string,
-  opts: { tabWidth: number; useTabs: boolean }
-): Promise<string> {
+export async function formatCssCode(code: string, tabWidth = 2): Promise<string> {
   return prettier.format(code, {
     parser: 'css',
     plugins: [prettierPluginPostcss],
-    tabWidth: opts.tabWidth,
-    useTabs: opts.useTabs,
+    tabWidth,
+    useTabs: false,
   });
 }
 
-export async function formatJsWithPrettier(
-  code: string,
-  opts: { tabWidth: number; useTabs: boolean; semi: boolean; singleQuote: boolean }
-): Promise<string> {
+export async function formatJavaScriptCode(code: string, tabWidth = 2): Promise<string> {
   return prettier.format(code, {
     parser: 'babel',
     plugins: [prettierPluginBabel, prettierPluginEstree],
-    tabWidth: opts.tabWidth,
-    useTabs: opts.useTabs,
-    semi: opts.semi,
-    singleQuote: opts.singleQuote,
+    tabWidth,
+    useTabs: false,
+    semi: true,
+    singleQuote: true,
   });
 }
 
-export function minifyHtmlSafe(
+export function minifyHtmlCode(
   html: string,
-  opts: { removeComments: boolean; collapseWhitespace: boolean } = {
-    removeComments: true,
-    collapseWhitespace: true,
-  }
+  options: { removeComments?: boolean; collapseWhitespace?: boolean } = {}
 ): string {
-  const placeholders: string[] = [];
-  // Protect <pre>, <code>, <textarea>, <script>, <style> blocks
-  let result = html.replace(
-    /<(pre|code|textarea|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,
-    (match) => {
-      const idx = placeholders.push(match) - 1;
-      return `___RAJDEVBOX_KEEP_${idx}___`;
-    }
-  );
+  const { removeComments = true, collapseWhitespace = true } = options;
+  const protectedBlocks: string[] = [];
 
-  if (opts.removeComments) {
-    // Strip standard HTML comments while keeping IE conditional comments intact
+  let result = html.replace(/<(pre|textarea|script|style)(\b[^>]*)?>[\s\S]*?<\/\1>/gi, (match) => {
+    const token = `__RAJDEVBOX_KEEP_${protectedBlocks.length}__`;
+    protectedBlocks.push(match);
+    return token;
+  });
+
+  if (removeComments) {
     result = result.replace(/<!--(?!\[if)[\s\S]*?-->/g, '');
   }
 
-  if (opts.collapseWhitespace) {
+  if (collapseWhitespace) {
     result = result
-      .replace(/\s+/g, ' ')
       .replace(/>\s+</g, '><')
-      .replace(/\s+>/g, '>')
-      .replace(/<\s+/g, '<')
+      .replace(/\s{2,}/g, ' ')
       .trim();
-  } else {
-    result = result.trim();
   }
 
-  result = result.replace(/___RAJDEVBOX_KEEP_(\d+)___/g, (_, idxStr) => {
-    return placeholders[Number(idxStr)] ?? '';
-  });
-
-  return result;
+  result = result.replace(/__RAJDEVBOX_KEEP_(\d+)__/g, (_, i) => protectedBlocks[Number(i)] || '');
+  return result.trim();
 }
 
-export function minifyCssSafe(css: string): string {
-  const strings: string[] = [];
-  // Preserve quoted strings and url(...) safely
-  let output = css.replace(/(["'])(?:\\.|(?!\1)[^\\\r\n])*\1/g, (m) => {
-    const idx = strings.push(m) - 1;
-    return `___CSS_STR_${idx}___`;
-  });
-
-  // Remove /* ... */ block comments
-  output = output.replace(/\/\*[\s\S]*?\*\//g, '');
-
-  // Preserve calc(...) expressions so arithmetic + and - spaces are never stripped
-  const calcs: string[] = [];
-  output = output.replace(/calc\(([^()]+|\([^()]*\))*\)/gi, (m) => {
-    const normalized = m.replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
-    const idx = calcs.push(normalized) - 1;
-    return `___CSS_CALC_${idx}___`;
-  });
-
-  // Collapse whitespace and trim delimiters safely
-  output = output
+export function minifyCssCode(css: string): string {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
-    .replace(/\s*([{}:;,>~])\s*/g, '$1')
+    .replace(/\s*([{}:;,>+~])\s*/g, '$1')
     .replace(/;}/g, '}')
-    .replace(/\s*!\s*important/gi, '!important')
     .trim();
-
-  output = output.replace(/___CSS_CALC_(\d+)___/g, (_, i) => calcs[Number(i)] ?? '');
-  output = output.replace(/___CSS_STR_(\d+)___/g, (_, i) => strings[Number(i)] ?? '');
-  return output;
 }
 
-export async function minifyJsWithTerser(
+export async function minifyJavaScriptCode(
   code: string,
-  opts: { compress: boolean; mangle: boolean } = { compress: true, mangle: true }
+  options: { mangle?: boolean; dropComments?: boolean } = {}
 ): Promise<string> {
+  const { mangle = true, dropComments = true } = options;
   const result = await terserMinify(code, {
-    compress: opts.compress,
-    mangle: opts.mangle,
-    ecma: 2020,
-    module: false,
+    compress: {
+      dead_code: true,
+      drop_debugger: true,
+      unused: true,
+    },
+    mangle,
+    format: {
+      comments: dropComments ? false : 'some',
+    },
   });
   return result.code ?? '';
 }
 
-export function encodeBase64Utf8(text: string, urlSafe = false): string {
-  const bytes = new TextEncoder().encode(text);
+export function encodeBase64Utf8(input: string): string {
+  const bytes = new TextEncoder().encode(input);
   let binary = '';
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    const chunk = bytes.subarray(i, i + chunkSize);
-    binary += String.fromCharCode(...chunk);
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
   }
-  let encoded = btoa(binary);
-  if (urlSafe) {
-    encoded = encoded.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-  }
-  return encoded;
+  return btoa(binary);
 }
 
 export function decodeBase64Utf8(input: string): string {
-  const cleaned = input.replace(/\s+/g, '');
+  const cleaned = input.trim().replace(/\s+/g, '');
   if (!cleaned) return '';
-
-  // Convert URL-safe characters back to standard Base64
-  let normalized = cleaned.replace(/-/g, '+').replace(/_/g, '/');
-
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized)) {
-    throw new Error(
-      'Input contains invalid Base64 characters. Allowed characters are A–Z, a–z, 0–9, +, /, -, _, and = padding.'
-    );
+  if (!/^[A-Za-z0-9+/_-]*={0,2}$/.test(cleaned)) {
+    throw new Error('Input contains invalid Base64 characters.');
   }
-
-  const remainder = normalized.length % 4;
-  if (remainder === 1) {
-    throw new Error('Invalid Base64 string length. A valid Base64 string cannot have length ≡ 1 (mod 4).');
-  }
-  if (remainder === 2) normalized += '==';
-  if (remainder === 3) normalized += '=';
-
-  const binary = atob(normalized);
+  const normalized = cleaned.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+  const binary = atob(padded);
   const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
+  for (let i = 0; i < binary.length; i += 1) {
     bytes[i] = binary.charCodeAt(i);
   }
-
-  const decoder = new TextDecoder('utf-8', { fatal: true });
-  return decoder.decode(bytes);
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
 }
 
 export function generateUuidV4(): string {
@@ -331,21 +273,17 @@ export function generateUuidV4(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export async function computeShaDigest(
-  algorithm: 'SHA-256' | 'SHA-384' | 'SHA-512',
-  text: string
+export async function computeShaHash(
+  input: string,
+  algorithm: 'SHA-256' | 'SHA-384' | 'SHA-512'
 ): Promise<string> {
-  if (typeof crypto === 'undefined' || !crypto.subtle) {
-    throw new Error('Web Crypto API (crypto.subtle) requires a secure HTTPS or localhost context.');
-  }
-  const data = new TextEncoder().encode(text);
-  const hashBuffer = await crypto.subtle.digest(algorithm, data);
-  return Array.from(new Uint8Array(hashBuffer))
+  const data = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest(algorithm, data);
+  return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
 
-// Color math utilities
 export interface RgbColor {
   r: number;
   g: number;
@@ -358,20 +296,20 @@ export interface HslColor {
   l: number;
 }
 
-export function parseHex(hexInput: string): RgbColor | null {
-  const clean = hexInput.trim().replace(/^#/, '');
-  if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+export function hexToRgb(hex: string): RgbColor | null {
+  const cleaned = hex.trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
     return {
-      r: parseInt(clean[0] + clean[0], 16),
-      g: parseInt(clean[1] + clean[1], 16),
-      b: parseInt(clean[2] + clean[2], 16),
+      r: parseInt(cleaned[0] + cleaned[0], 16),
+      g: parseInt(cleaned[1] + cleaned[1], 16),
+      b: parseInt(cleaned[2] + cleaned[2], 16),
     };
   }
-  if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
     return {
-      r: parseInt(clean.slice(0, 2), 16),
-      g: parseInt(clean.slice(2, 4), 16),
-      b: parseInt(clean.slice(4, 6), 16),
+      r: parseInt(cleaned.slice(0, 2), 16),
+      g: parseInt(cleaned.slice(2, 4), 16),
+      b: parseInt(cleaned.slice(4, 6), 16),
     };
   }
   return null;
@@ -379,13 +317,7 @@ export function parseHex(hexInput: string): RgbColor | null {
 
 export function rgbToHex({ r, g, b }: RgbColor): string {
   const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
-  return (
-    '#' +
-    [clamp(r), clamp(g), clamp(b)]
-      .map((v) => v.toString(16).padStart(2, '0'))
-      .join('')
-      .toUpperCase()
-  );
+  return `#${clamp(r).toString(16).padStart(2, '0')}${clamp(g).toString(16).padStart(2, '0')}${clamp(b).toString(16).padStart(2, '0')}`.toUpperCase();
 }
 
 export function rgbToHsl({ r, g, b }: RgbColor): HslColor {
@@ -394,64 +326,63 @@ export function rgbToHsl({ r, g, b }: RgbColor): HslColor {
   const bn = b / 255;
   const max = Math.max(rn, gn, bn);
   const min = Math.min(rn, gn, bn);
-  const d = max - min;
+  const delta = max - min;
+  const l = (max + min) / 2;
   let h = 0;
   let s = 0;
-  const l = (max + min) / 2;
-
-  if (d !== 0) {
-    s = d / (1 - Math.abs(2 * l - 1));
+  if (delta !== 0) {
+    s = l > 0.5 ? delta / (2 - max - min) : delta / (max + min);
     switch (max) {
       case rn:
-        h = ((gn - bn) / d) % 6;
+        h = (gn - bn) / delta + (gn < bn ? 6 : 0);
         break;
       case gn:
-        h = (bn - rn) / d + 2;
+        h = (bn - rn) / delta + 2;
         break;
-      case bn:
-        h = (rn - gn) / d + 4;
-        break;
+      default:
+        h = (rn - gn) / delta + 4;
     }
-    h = Math.round(h * 60);
-    if (h < 0) h += 360;
+    h /= 6;
   }
-
   return {
-    h: Math.round(h),
+    h: Math.round(h * 360),
     s: Math.round(s * 100),
     l: Math.round(l * 100),
   };
 }
 
 export function hslToRgb({ h, s, l }: HslColor): RgbColor {
-  const hn = ((h % 360) + 360) % 360;
+  const hn = (((h % 360) + 360) % 360) / 360;
   const sn = Math.max(0, Math.min(100, s)) / 100;
   const ln = Math.max(0, Math.min(100, l)) / 100;
 
-  const c = (1 - Math.abs(2 * ln - 1)) * sn;
-  const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
-  const m = ln - c / 2;
+  if (sn === 0) {
+    const val = Math.round(ln * 255);
+    return { r: val, g: val, b: val };
+  }
 
-  let r1 = 0;
-  let g1 = 0;
-  let b1 = 0;
-  if (hn < 60) [r1, g1, b1] = [c, x, 0];
-  else if (hn < 120) [r1, g1, b1] = [x, c, 0];
-  else if (hn < 180) [r1, g1, b1] = [0, c, x];
-  else if (hn < 240) [r1, g1, b1] = [0, x, c];
-  else if (hn < 300) [r1, g1, b1] = [x, 0, c];
-  else [r1, g1, b1] = [c, 0, x];
+  const q = ln < 0.5 ? ln * (1 + sn) : ln + sn - ln * sn;
+  const p = 2 * ln - q;
+  const hue2rgb = (t: number) => {
+    let tn = t;
+    if (tn < 0) tn += 1;
+    if (tn > 1) tn -= 1;
+    if (tn < 1 / 6) return p + (q - p) * 6 * tn;
+    if (tn < 1 / 2) return q;
+    if (tn < 2 / 3) return p + (q - p) * (2 / 3 - tn) * 6;
+    return p;
+  };
 
   return {
-    r: Math.round((r1 + m) * 255),
-    g: Math.round((g1 + m) * 255),
-    b: Math.round((b1 + m) * 255),
+    r: Math.round(hue2rgb(hn + 1 / 3) * 255),
+    g: Math.round(hue2rgb(hn) * 255),
+    b: Math.round(hue2rgb(hn - 1 / 3) * 255),
   };
 }
 
 function relativeLuminance({ r, g, b }: RgbColor): number {
-  const channel = (v: number) => {
-    const s = v / 255;
+  const channel = (c: number) => {
+    const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
   };
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
@@ -462,5 +393,5 @@ export function contrastRatio(c1: RgbColor, c2: RgbColor): number {
   const l2 = relativeLuminance(c2);
   const lighter = Math.max(l1, l2);
   const darker = Math.min(l1, l2);
-  return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
+  return (lighter + 0.05) / (darker + 0.05);
 }

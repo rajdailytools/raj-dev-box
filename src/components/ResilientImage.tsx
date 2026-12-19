@@ -23,12 +23,12 @@ export function ResilientImage({
   if (failed) {
     return (
       <div
-        className={`${aspectClassName} w-full bg-gradient-to-br from-[#1E1B4B] via-[#2E1065] to-[#083344] flex flex-col items-center justify-center p-6 text-center text-white`}
+        className={`${aspectClassName} w-full bg-gradient-to-br from-[#0B1220] via-[#1E293B] to-[#083344] flex flex-col items-center justify-center p-6 text-center text-white`}
         role="img"
         aria-label={alt}
       >
         <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mb-3">
-          <Code2 className="w-6 h-6 text-[#A78BFA]" />
+          <Code2 className="w-6 h-6 text-[#22D3EE]" />
         </div>
         <p className="text-sm font-semibold">{fallbackTitle}</p>
       </div>

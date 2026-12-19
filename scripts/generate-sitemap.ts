@@ -1,14 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { TOOL_CATEGORIES, TOOLS } from '../src/data/tools';
-import { ARTICLES } from '../src/data/articles';
+import { COUNTRIES } from '../src/data/countries.ts';
+import { PUBLISHED_TOOLS, TOOL_CATEGORIES, getToolsByCategory, getToolsByCountry } from '../src/data/tools.ts';
 
-export const CANONICAL_ORIGIN = 'https://rajdevbox.online';
+const SITE_URL = 'https://rajdevbox.online';
+const TODAY = new Date().toISOString().slice(0, 10);
 
 interface SitemapEntry {
-  path: string;
+  loc: string;
   lastmod: string;
-  changefreq: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  changefreq: 'daily' | 'weekly' | 'monthly';
   priority: string;
 }
 
@@ -21,147 +22,75 @@ function escapeXml(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
-function formatIsoDate(dateInput?: string): string {
-  if (dateInput && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
-    return dateInput;
-  }
-  return new Date().toISOString().slice(0, 10);
-}
-
-function normalizeCanonicalPath(routePath: string): string {
-  if (routePath === '/' || routePath === '') return '/';
-  const cleaned = routePath.startsWith('/') ? routePath : `/${routePath}`;
-  return cleaned.replace(/\/+$/, '');
-}
-
 export function buildSitemapEntries(): SitemapEntry[] {
-  const today = new Date().toISOString().slice(0, 10);
-  const latestArticleDate = ARTICLES.reduce(
-    (latest, art) => (art.publishedAt > latest ? art.publishedAt : latest),
-    '2026-04-10'
-  );
-  const siteLastMod = latestArticleDate > today ? latestArticleDate : today;
-
-  const rawEntries: SitemapEntry[] = [
-    // Homepage & primary directories
-    { path: '/', lastmod: siteLastMod, changefreq: 'weekly', priority: '1.0' },
-    { path: '/tools', lastmod: siteLastMod, changefreq: 'weekly', priority: '0.9' },
-    { path: '/categories', lastmod: siteLastMod, changefreq: 'weekly', priority: '0.8' },
-    { path: '/articles', lastmod: latestArticleDate, changefreq: 'weekly', priority: '0.8' },
-
-    // Category pages (from src/data/tools.ts)
-    ...TOOL_CATEGORIES.map((category) => ({
-      path: `/category/${category.slug}`,
-      lastmod: siteLastMod,
-      changefreq: 'weekly' as const,
-      priority: '0.8',
-    })),
-
-    // Developer tool pages (from src/data/tools.ts)
-    ...TOOLS.map((tool) => ({
-      path: `/${tool.slug}`,
-      lastmod: siteLastMod,
-      changefreq: 'monthly' as const,
-      priority: '0.9',
-    })),
-
-    // Developer guide articles (from src/data/articles.ts)
-    ...ARTICLES.map((article) => ({
-      path: `/articles/${article.slug}`,
-      lastmod: formatIsoDate(article.publishedAt),
-      changefreq: 'monthly' as const,
-      priority: '0.7',
-    })),
-
-    // Public trust & informational pages
-    { path: '/about', lastmod: '2026-01-01', changefreq: 'yearly', priority: '0.5' },
-    { path: '/contact', lastmod: '2026-01-01', changefreq: 'yearly', priority: '0.5' },
-    { path: '/privacy-policy', lastmod: '2026-01-01', changefreq: 'yearly', priority: '0.4' },
-    { path: '/terms', lastmod: '2026-01-01', changefreq: 'yearly', priority: '0.4' },
-    { path: '/disclaimer', lastmod: '2026-01-01', changefreq: 'yearly', priority: '0.4' },
-  ];
-
-  // Deduplicate and enforce strict canonical path rules
+  const entries: SitemapEntry[] = [];
   const seen = new Set<string>();
-  const uniqueEntries: SitemapEntry[] = [];
 
-  for (const entry of rawEntries) {
-    const normalizedPath = normalizeCanonicalPath(entry.path);
-    if (normalizedPath === '/404' || normalizedPath.includes('?')) {
-      continue;
-    }
-    if (!seen.has(normalizedPath)) {
-      seen.add(normalizedPath);
-      uniqueEntries.push({
-        ...entry,
-        path: normalizedPath,
-      });
+  const add = (routePath: string, changefreq: SitemapEntry['changefreq'], priority: string, lastmod = TODAY) => {
+    const clean = routePath === '/' ? '/' : routePath.startsWith('/') ? routePath.replace(/\/+$/, '') : `/${routePath.replace(/\/+$/, '')}`;
+    const loc = `${SITE_URL}${clean}`;
+    if (seen.has(loc)) return;
+    seen.add(loc);
+    entries.push({ loc, lastmod, changefreq, priority });
+  };
+
+  // Core pages
+  add('/', 'daily', '1.0');
+  add('/tools', 'weekly', '0.9');
+  add('/categories', 'weekly', '0.8');
+
+  // Trust & legal pages
+  add('/about', 'monthly', '0.5');
+  add('/contact', 'monthly', '0.5');
+  add('/privacy-policy', 'monthly', '0.4');
+  add('/terms', 'monthly', '0.4');
+  add('/disclaimer', 'monthly', '0.4');
+
+  // Non-empty country pages
+  for (const country of COUNTRIES) {
+    if (getToolsByCountry(country.slug).length > 0) {
+      add(`/country/${country.slug}`, 'weekly', '0.8');
     }
   }
 
-  return uniqueEntries;
+  // Non-empty category pages
+  for (const category of TOOL_CATEGORIES) {
+    if (getToolsByCategory(category.slug).length > 0) {
+      add(`/category/${category.slug}`, 'weekly', '0.8');
+    }
+  }
+
+  // Published tools only
+  for (const tool of PUBLISHED_TOOLS) {
+    add(`/${tool.slug}`, 'weekly', tool.featured ? '0.9' : '0.8', tool.dateAdded || TODAY);
+  }
+
+  return entries;
 }
 
-export function generateSitemapXml(): { xml: string; count: number } {
+export function generateSitemapXml(): string {
   const entries = buildSitemapEntries();
-
-  const urlNodes = entries
-    .map((entry) => {
-      const loc = entry.path === '/' ? `${CANONICAL_ORIGIN}/` : `${CANONICAL_ORIGIN}${entry.path}`;
-      return [
-        '  <url>',
-        `    <loc>${escapeXml(loc)}</loc>`,
-        `    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`,
-        `    <changefreq>${entry.changefreq}</changefreq>`,
-        `    <priority>${entry.priority}</priority>`,
-        '  </url>',
-      ].join('\n');
-    })
+  const body = entries
+    .map(
+      (entry) => `  <url>
+    <loc>${escapeXml(entry.loc)}</loc>
+    <lastmod>${entry.lastmod}</lastmod>
+    <changefreq>${entry.changefreq}</changefreq>
+    <priority>${entry.priority}</priority>
+  </url>`
+    )
     .join('\n');
 
-  const xml = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    urlNodes,
-    '</urlset>',
-    '',
-  ].join('\n');
-
-  return { xml, count: entries.length };
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${body}
+</urlset>
+`;
 }
 
-export function generateRobotsTxt(): string {
-  return [
-    'User-agent: *',
-    'Allow: /',
-    '',
-    `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`,
-    '',
-  ].join('\n');
-}
-
-export function writeSitemapAndRobots(rootDir = process.cwd()): { count: number } {
-  const publicDir = path.resolve(rootDir, 'public');
-  if (!fs.existsSync(publicDir)) {
-    fs.mkdirSync(publicDir, { recursive: true });
-  }
-
-  const { xml, count } = generateSitemapXml();
-  const robots = generateRobotsTxt();
-
-  fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), xml, 'utf8');
-  fs.writeFileSync(path.join(publicDir, 'robots.txt'), robots, 'utf8');
-
-  return { count };
-}
-
-// Execute when run directly via tsx
-const isDirectExecution =
-  typeof process !== 'undefined' &&
-  Array.isArray(process.argv) &&
-  process.argv[1]?.endsWith('generate-sitemap.ts');
-
-if (isDirectExecution) {
-  const { count } = writeSitemapAndRobots();
-  console.log(`Generated public/sitemap.xml (${count} canonical URLs) and public/robots.txt`);
-}
+const xml = generateSitemapXml();
+const publicDir = path.resolve(process.cwd(), 'public');
+fs.mkdirSync(publicDir, { recursive: true });
+const target = path.join(publicDir, 'sitemap.xml');
+fs.writeFileSync(target, xml, 'utf-8');
+console.log(`Generated ${target} with ${buildSitemapEntries().length} URLs.`);

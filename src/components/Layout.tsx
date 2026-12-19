@@ -19,7 +19,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }, [pathname, hash]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F3FF] text-[#1E1B4B] dark:bg-[#100B24] dark:text-[#F5F3FF] transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#F4F8FF] text-[#172033] dark:bg-[#0A0F1C] dark:text-[#F4F8FF] transition-colors">
       <Header />
       <SearchModal />
       <main className="flex-1">{children}</main>

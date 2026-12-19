@@ -1,11 +1,60 @@
+import type { CountrySlug } from './countries';
+
 export type ToolCategorySlug =
   | 'code-formatters'
-  | 'code-validators'
   | 'code-minifiers'
+  | 'code-validators'
+  | 'json-tools'
+  | 'html-tools'
+  | 'css-tools'
+  | 'javascript-tools'
   | 'encoding-decoding'
+  | 'text-utilities'
   | 'developer-utilities'
-  | 'testing-tools'
-  | 'color-design-utilities';
+  | 'data-conversion'
+  | 'programming-tools';
+
+export type ToolType =
+  | 'formatter'
+  | 'validator'
+  | 'converter'
+  | 'generator'
+  | 'minifier'
+  | 'tester'
+  | 'encoder-decoder';
+
+export type ToolStatus = 'published' | 'draft';
+
+export type ToolIconName =
+  | 'Braces'
+  | 'CheckCircle2'
+  | 'FileCode'
+  | 'Paintbrush'
+  | 'FileJson'
+  | 'Minimize2'
+  | 'Code2'
+  | 'Sparkles'
+  | 'Zap'
+  | 'Lock'
+  | 'Unlock'
+  | 'Link2'
+  | 'Unlink'
+  | 'Fingerprint'
+  | 'Regex'
+  | 'Clock'
+  | 'ShieldCheck'
+  | 'Palette'
+  | 'FileCode2'
+  | 'Database'
+  | 'Shrink'
+  | 'Code'
+  | 'KeyRound'
+  | 'GitCompare'
+  | 'FileSpreadsheet'
+  | 'Table2'
+  | 'AlignLeft'
+  | 'Type'
+  | 'Pilcrow';
 
 export interface ToolCategory {
   slug: ToolCategorySlug;
@@ -38,29 +87,19 @@ export interface ToolDefinition {
   name: string;
   shortTitle: string;
   category: ToolCategorySlug;
+  categories: ToolCategorySlug[];
   categoryLabel: string;
   description: string;
   seoTitle: string;
   seoDescription: string;
-  iconName:
-    | 'Braces'
-    | 'CheckCircle2'
-    | 'FileCode'
-    | 'Paintbrush'
-    | 'FileJson'
-    | 'Minimize2'
-    | 'Code2'
-    | 'Sparkles'
-    | 'Zap'
-    | 'Lock'
-    | 'Unlock'
-    | 'Link2'
-    | 'Unlink'
-    | 'Fingerprint'
-    | 'Regex'
-    | 'Clock'
-    | 'ShieldCheck'
-    | 'Palette';
+  iconName: ToolIconName;
+  languages: string[];
+  toolType: ToolType;
+  inputFormat: string;
+  outputFormat: string;
+  countries: 'all' | CountrySlug[];
+  status: ToolStatus;
+  dateAdded: string;
   featured?: boolean;
   popular?: boolean;
   latest?: boolean;
@@ -72,8 +111,33 @@ export interface ToolDefinition {
   specs: ToolSpecRow[];
   faqs: ToolFaq[];
   relatedTools: string[];
-  relatedArticles: string[];
+  /** Optional contextual tutorial link to RajDevBox.info (only populate when live URL is confirmed). */
+  guideUrl?: string;
 }
+
+export const TOOL_TYPE_OPTIONS: { value: ToolType; label: string }[] = [
+  { value: 'formatter', label: 'Formatters' },
+  { value: 'validator', label: 'Validators' },
+  { value: 'converter', label: 'Converters' },
+  { value: 'generator', label: 'Generators' },
+  { value: 'minifier', label: 'Minifiers' },
+  { value: 'tester', label: 'Testers' },
+  { value: 'encoder-decoder', label: 'Encoders / Decoders' },
+];
+
+export const PROGRAMMING_LANGUAGE_OPTIONS = [
+  'JavaScript',
+  'TypeScript',
+  'HTML',
+  'CSS',
+  'JSON',
+  'Python',
+  'SQL',
+  'XML',
+  'Regular Expressions',
+  'Text',
+  'Other',
+] as const;
 
 export const TOOL_CATEGORIES: ToolCategory[] = [
   {
@@ -81,1140 +145,1092 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
     name: 'Code Formatters',
     shortLabel: 'FORMATTER',
     description:
-      'Beautify and indent JSON, HTML, CSS, and JavaScript locally with clean spacing and consistent syntax.',
-    seoTitle: 'Code Formatters Online – JSON, HTML, CSS & JavaScript | RajDevBox',
+      'Beautify and indent JSON, HTML, CSS, JavaScript, XML, and SQL locally with clean spacing and consistent syntax.',
+    seoTitle: 'Code Formatters Online – JSON, HTML, CSS, JS, XML & SQL | RajDevBox',
     seoDescription:
-      'Format and beautify JSON, HTML, CSS, and JavaScript code instantly in your browser with customizable indentation on RajDevBox.',
-  },
-  {
-    slug: 'code-validators',
-    name: 'Code Validators',
-    shortLabel: 'VALIDATOR',
-    description:
-      'Verify structured data syntax and locate exact parsing error positions before deploying code.',
-    seoTitle: 'Code Validators Online – JSON Syntax Checker | RajDevBox',
-    seoDescription:
-      'Validate JSON payloads online with real error line detection, structural inspection, and zero server uploads on RajDevBox.',
+      'Format and beautify JSON, HTML, CSS, JavaScript, XML, and SQL instantly in your browser with customizable indentation.',
   },
   {
     slug: 'code-minifiers',
     name: 'Code Minifiers',
     shortLabel: 'MINIFIER',
     description:
-      'Compress HTML, CSS, JavaScript, and multi-format assets to reduce bundle payload sizes safely.',
-    seoTitle: 'Code Minifiers Online – HTML, CSS & JavaScript Compression | RajDevBox',
+      'Compress HTML, CSS, JavaScript, and JSON payloads safely with live before-and-after byte savings.',
+    seoTitle: 'Code Minifiers Online – HTML, CSS, JS & JSON Compression | RajDevBox',
     seoDescription:
-      'Minify HTML, CSS, JavaScript, and JSON locally in your browser with real before-and-after byte savings on RajDevBox.',
+      'Minify HTML, CSS, JavaScript, and JSON locally in your browser to reduce asset bundle size safely.',
+  },
+  {
+    slug: 'code-validators',
+    name: 'Code Validators',
+    shortLabel: 'VALIDATOR',
+    description:
+      'Verify JSON, XML, JWT tokens, and regular expressions to catch syntax issues before deployment.',
+    seoTitle: 'Code Validators Online – JSON, XML & Token Inspection | RajDevBox',
+    seoDescription:
+      'Validate structured code, inspect error positions, and debug regular expressions client-side on RajDevBox.',
+  },
+  {
+    slug: 'json-tools',
+    name: 'JSON Tools',
+    shortLabel: 'JSON',
+    description:
+      'Format, validate, minify, and convert JSON payloads to and from CSV with zero server uploads.',
+    seoTitle: 'JSON Tools Online – Format, Validate, Minify & Convert | RajDevBox',
+    seoDescription:
+      'Complete suite of browser-based JSON tools: formatter, validator, minifier, JSON to CSV, and CSV to JSON converters.',
+  },
+  {
+    slug: 'html-tools',
+    name: 'HTML Tools',
+    shortLabel: 'HTML',
+    description:
+      'Beautify, compress, and escape or unescape HTML markup and entities cleanly in your browser.',
+    seoTitle: 'HTML Tools Online – Formatter, Minifier & Entity Encoder | RajDevBox',
+    seoDescription:
+      'Format, minify, and encode or decode HTML entities with zero server uploads using RajDevBox HTML tools.',
+  },
+  {
+    slug: 'css-tools',
+    name: 'CSS Tools',
+    shortLabel: 'CSS',
+    description:
+      'Format stylesheets, compress CSS for production, and convert HEX, RGB, and HSL colors with contrast checks.',
+    seoTitle: 'CSS Tools Online – Formatter, Minifier & Color Converter | RajDevBox',
+    seoDescription:
+      'Beautify CSS, minify stylesheets, and convert HEX, RGB, and HSL color values with WCAG contrast ratios.',
+  },
+  {
+    slug: 'javascript-tools',
+    name: 'JavaScript Tools',
+    shortLabel: 'JAVASCRIPT',
+    description:
+      'Prettier-powered JavaScript formatting, Terser minification, live regex testing, and JWT inspection.',
+    seoTitle: 'JavaScript Tools Online – Formatter, Minifier & Regex Tester | RajDevBox',
+    seoDescription:
+      'Free online JavaScript utilities: Prettier formatter, Terser minifier, Regex tester, and JWT decoder.',
   },
   {
     slug: 'encoding-decoding',
-    name: 'Encoding & Decoding',
+    name: 'Encoding and Decoding',
     shortLabel: 'ENCODING',
     description:
-      'Convert strings between UTF-8 text, Base64, and percent-encoded URL components reliably.',
-    seoTitle: 'Encoding & Decoding Tools – Base64 & URL Utilities | RajDevBox',
+      'Encode and decode UTF-8 Base64, URL strings, HTML entities, and JWT header/payload segments locally.',
+    seoTitle: 'Encoding & Decoding Tools – Base64, URL, HTML & JWT | RajDevBox',
     seoDescription:
-      'Encode and decode Base64 and URL strings accurately with full UTF-8 support directly in your browser on RajDevBox.',
+      'Convert between plain text, Base64, URL components, HTML entities, and inspect JWT tokens locally.',
+  },
+  {
+    slug: 'text-utilities',
+    name: 'Text Utilities',
+    shortLabel: 'TEXT',
+    description:
+      'Compare text diffs line-by-line, count words/characters/bytes, convert identifier cases, and generate placeholder copy.',
+    seoTitle: 'Text Utilities Online – Diff Checker, Word Counter & Case Converter | RajDevBox',
+    seoDescription:
+      'Essential developer text tools: line diff checker, word & character counter, camelCase/snake_case converter, and lorem ipsum generator.',
   },
   {
     slug: 'developer-utilities',
     name: 'Developer Utilities',
     shortLabel: 'UTILITY',
     description:
-      'Generate cryptographically strong UUID v4 IDs, convert Unix timestamps, and compute Web Crypto SHA hashes.',
+      'Generate cryptographically random UUID v4 IDs, convert Unix timestamps, compute SHA hashes, and pick accessible colors.',
     seoTitle: 'Developer Utilities Online – UUID, Timestamps & SHA Hashes | RajDevBox',
     seoDescription:
-      'Essential client-side developer utilities for UUID v4 generation, Unix timestamp conversion, and SHA-256/384/512 hashing on RajDevBox.',
+      'Fast browser-side developer utilities for UUID v4 generation, Unix timestamps, Web Crypto SHA hashing, and color conversion.',
   },
   {
-    slug: 'testing-tools',
-    name: 'Testing Tools',
-    shortLabel: 'TESTING',
+    slug: 'data-conversion',
+    name: 'Data Conversion',
+    shortLabel: 'CONVERTER',
     description:
-      'Test regular expressions live against sample inputs with inline match highlighting and capture group inspection.',
-    seoTitle: 'Developer Testing Tools – Online Regex Tester | RajDevBox',
+      'Convert structured data effortlessly between CSV, JSON, Unix epochs, color models, and identifier formats.',
+    seoTitle: 'Data Conversion Tools Online – CSV, JSON & Formats | RajDevBox',
     seoDescription:
-      'Test JavaScript regular expressions interactively with highlighted matches, capture group tables, and syntax error explanations.',
+      'Convert CSV to JSON, JSON to CSV, Unix timestamps, and color codes safely inside your browser.',
   },
   {
-    slug: 'color-design-utilities',
-    name: 'Color & Design Utilities',
-    shortLabel: 'COLOR',
+    slug: 'programming-tools',
+    name: 'Programming Tools',
+    shortLabel: 'PROGRAMMING',
     description:
-      'Convert seamlessly between HEX, RGB, and HSL color formats with live swatches and WCAG contrast checks.',
-    seoTitle: 'Color & Design Utilities – HEX, RGB & HSL Converter | RajDevBox',
+      'Cross-language engineering helpers including SQL formatter, XML beautifier, Regex tester, and diff comparison.',
+    seoTitle: 'Programming Tools Online – SQL, XML, Regex & Diff Checker | RajDevBox',
     seoDescription:
-      'Convert HEX, RGB, and HSL color codes with live preview swatches, CSS variables, and contrast readability checks on RajDevBox.',
+      'Free cross-language programming utilities for SQL, XML, regex debugging, text diffs, and authentication tokens.',
   },
 ];
 
 export const TOOLS: ToolDefinition[] = [
+  // ======================== CORE 18 TOOLS ========================
   {
     slug: 'json-formatter',
     name: 'JSON Formatter',
     shortTitle: 'JSON Formatter',
     category: 'code-formatters',
-    categoryLabel: 'FORMATTER',
-    description:
-      'Format, indent, and pretty-print raw or minified JSON data directly in your browser with copy and download.',
+    categories: ['code-formatters', 'json-tools', 'programming-tools'],
+    categoryLabel: 'JSON',
+    description: 'Format, indent, and pretty-print raw or minified JSON data directly in your browser with copy and download.',
     seoTitle: 'JSON Formatter Online – Pretty Print & Beautify JSON | RajDevBox',
-    seoDescription:
-      'Format and pretty-print JSON online with customizable 2-space, 4-space, or tab indentation. Fast, free, 100% browser-based JSON formatter.',
+    seoDescription: 'Format and pretty-print JSON online with 2-space, 4-space, or tab indentation and optional key sorting.',
     iconName: 'Braces',
+    languages: ['JSON', 'JavaScript', 'TypeScript'],
+    toolType: 'formatter',
+    inputFormat: 'Raw / Minified JSON',
+    outputFormat: 'Pretty JSON',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-01',
     featured: true,
     popular: true,
     keywords: ['json', 'format', 'beautify', 'pretty print', 'indent', 'json viewer'],
     howToUse: [
       'Paste raw, API-returned, or minified JSON into the input editor.',
-      'Choose your indentation style (2 spaces, 4 spaces, or tabs) and optional alphabetical key sorting.',
-      'Click Format JSON to pretty-print immediately or Compact JSON to strip extra whitespace.',
-      'Copy the formatted JSON to your clipboard or download it as a .json file.',
+      'Choose indentation (2 spaces, 4 spaces, or tabs) and optional alphabetical key sorting.',
+      'Click Format JSON to pretty-print immediately or Compact JSON to remove whitespace.',
+      'Copy the result or download it as a .json file.',
     ],
     examples: [
       {
         title: 'API User Response',
         input: '{"id":104,"user":{"name":"Aarav","roles":["admin","editor"]},"active":true}',
-        output: `{\n  "id": 104,\n  "user": {\n    "name": "Aarav",\n    "roles": [\n      "admin",\n      "editor"\n    ]\n  },\n  "active": true\n}`,
-        note: 'Formatted with 2-space indentation for readable code reviews and debugging.',
+        output: '{\n  "id": 104,\n  "user": {\n    "name": "Aarav",\n    "roles": [\n      "admin",\n      "editor"\n    ]\n  },\n  "active": true\n}',
       },
     ],
     overviewHeading: 'Why Format JSON Locally in Your Browser?',
     overviewParagraphs: [
-      'APIs, log aggregators, and build pipelines frequently emit compact single-line JSON to conserve network bandwidth. While compact JSON is efficient on the wire, inspecting nested arrays, configuration flags, or webhook payloads without indentation slows down debugging.',
-      'RajDevBox parses and formats your JSON using native ECMAScript JSON parsing right inside your browser tab. Sensitive tokens, staging configs, or customer schemas never leave your device, making it safe for everyday engineering work.',
+      'APIs and log aggregators often emit compact single-line JSON. Formatting locally lets you inspect nested payloads without risking sensitive tokens or customer records leaving your device.',
+      'RajDevBox parses and prints JSON strictly in browser memory using native ECMAScript APIs.',
     ],
     specs: [
-      { feature: 'Execution Environment', details: '100% Client-Side Browser (Zero Uploads)' },
-      { feature: 'Indentation Modes', details: '2 Spaces, 4 Spaces, Tab, or Compact (0 Spaces)' },
-      { feature: 'Key Ordering', details: 'Optional recursive alphabetical key sorting' },
-      { feature: 'Export Format', details: 'Clipboard Copy & Download (.json)' },
+      { feature: 'Environment', details: '100% Client-Side Browser' },
+      { feature: 'Indentation', details: '2 Spaces, 4 Spaces, Tab, or Compact' },
+      { feature: 'Key Sorting', details: 'Optional recursive alphabetical order' },
+      { feature: 'Export', details: 'Clipboard copy & .json download' },
     ],
     faqs: [
-      {
-        question: 'Does the JSON Formatter upload my JSON to a server?',
-        answer:
-          'No. All JSON parsing and formatting happens strictly inside your browser memory using JavaScript. No network request is made with your code.',
-      },
-      {
-        question: 'What happens if my JSON has a syntax error?',
-        answer:
-          'The formatter detects invalid JSON syntax and displays the exact parser error message along with line and column hints so you can correct it quickly.',
-      },
-      {
-        question: 'Can I sort JSON object keys alphabetically?',
-        answer:
-          'Yes. Enable the Sort Keys toggle to recursively alphabetize object properties, which is especially useful when comparing two configuration files.',
-      },
+      { question: 'Does the JSON Formatter upload my data?', answer: 'No. Parsing and formatting happen strictly in your browser.' },
+      { question: 'Can it handle large nested JSON?', answer: 'Yes, native JSON.parse handles large objects and arrays instantaneously.' },
     ],
-    relatedTools: ['json-validator', 'code-minifier', 'javascript-formatter'],
-    relatedArticles: [
-      'what-is-json-and-how-to-format-json',
-      'json-formatter-vs-json-validator',
-      'common-json-errors-and-how-to-fix-them',
-    ],
+    relatedTools: ['json-validator', 'json-minifier', 'json-to-csv-converter'],
   },
   {
     slug: 'json-validator',
     name: 'JSON Validator',
     shortTitle: 'JSON Validator',
     category: 'code-validators',
+    categories: ['code-validators', 'json-tools', 'programming-tools'],
     categoryLabel: 'VALIDATOR',
-    description:
-      'Validate JSON syntax against RFC 8259, pinpoint exact parsing errors, and inspect data structure metrics.',
-    seoTitle: 'JSON Validator Online – Check & Fix JSON Syntax Errors | RajDevBox',
-    seoDescription:
-      'Validate JSON syntax online with exact error line and column detection, snippet pointers, and structure summaries. 100% private client-side validator.',
+    description: 'Validate JSON syntax strictly with exact line and column error pinpointing plus structural statistics.',
+    seoTitle: 'JSON Validator Online – Syntax Checker & Error Locator | RajDevBox',
+    seoDescription: 'Validate JSON online with line/column error locations, root type, depth, and key count statistics.',
     iconName: 'CheckCircle2',
+    languages: ['JSON', 'JavaScript', 'TypeScript'],
+    toolType: 'validator',
+    inputFormat: 'JSON',
+    outputFormat: 'Validation Report',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-01',
     featured: true,
     popular: true,
-    keywords: ['json validator', 'lint json', 'validate json', 'json error checker', 'rfc 8259'],
+    keywords: ['json validator', 'json lint', 'check json', 'json syntax error'],
     howToUse: [
-      'Paste or type your JSON payload into the validation editor.',
-      'Click Validate JSON to run strict RFC 8259 syntax checks.',
-      'Review the pass/fail banner, exact error line and column indicator, and highlighted code context if an error exists.',
-      'For valid JSON, review root type, total keys, array counts, and maximum nesting depth.',
+      'Paste any JSON string or config file into the editor.',
+      'Click Validate JSON to inspect syntax strictly per RFC 8259.',
+      'Review any line/column error highlight or view structural depth and key counts.',
     ],
     examples: [
       {
-        title: 'Catching a Trailing Comma Error',
-        input: '{\n  "service": "billing",\n  "port": 8080,\n}',
-        output: 'Invalid JSON: Trailing comma before closing brace on Line 4, Column 1.',
-        note: 'Standard JSON (RFC 8259) forbids trailing commas and single-quoted strings.',
+        title: 'Trailing Comma Detection',
+        input: '{"name": "RajDevBox", "active": true,}',
+        output: 'Invalid JSON: Unexpected token } near line 1',
       },
     ],
-    overviewHeading: 'Accurate JSON Syntax Verification & Structure Inspection',
+    overviewHeading: 'Catch Broken JSON Before Production',
     overviewParagraphs: [
-      'A single trailing comma, unescaped newline inside a string, or single quote can break a deployment manifest or API integration. Unlike JavaScript object literals, JSON follows strict grammar rules defined by RFC 8259.',
-      'The RajDevBox JSON Validator runs strict parsing locally, computes line and column coordinates when the browser engine reports a byte offset or token error, and renders a pinpoint preview line so you immediately see which character broke parsing.',
+      'Strict JSON forbids trailing commas, single-quoted keys, and comments. Validating payloads locally highlights exact syntax mistakes before they break API consumers or CI pipelines.',
     ],
     specs: [
-      { feature: 'Specification', details: 'Strict RFC 8259 JSON Grammar' },
-      { feature: 'Diagnostics', details: 'Exact error message, line/column position, and offending line pointer' },
-      { feature: 'Structure Telemetry', details: 'Root type, total keys, nesting depth, and byte size' },
-      { feature: 'Privacy Guarantee', details: 'Runs entirely offline in browser memory' },
+      { feature: 'Standard', details: 'RFC 8259 Strict JSON' },
+      { feature: 'Diagnostics', details: 'Line, column, and snippet preview' },
+      { feature: 'Metrics', details: 'Keys, objects, arrays, max depth, byte size' },
     ],
     faqs: [
-      {
-        question: 'Why are comments and trailing commas rejected by the JSON Validator?',
-        answer:
-          'Standard JSON defined by RFC 8259 does not permit // or /* */ comments, single quotes, or trailing commas. Removing them guarantees compatibility across all parsers and languages.',
-      },
-      {
-        question: 'How is the error line and column calculated?',
-        answer:
-          'When JSON.parse throws a SyntaxError, RajDevBox extracts the character offset or line/column reported by your browser JS engine and maps it back to the exact line in your input.',
-      },
+      { question: 'Why are trailing commas rejected?', answer: 'JSON differs from JavaScript object literals and prohibits trailing commas per RFC 8259.' },
     ],
-    relatedTools: ['json-formatter', 'javascript-formatter', 'base64-decoder'],
-    relatedArticles: [
-      'how-to-validate-json-online',
-      'json-formatter-vs-json-validator',
-      'common-json-errors-and-how-to-fix-them',
-    ],
+    relatedTools: ['json-formatter', 'json-minifier', 'xml-formatter'],
   },
   {
     slug: 'html-formatter',
     name: 'HTML Formatter',
     shortTitle: 'HTML Formatter',
     category: 'code-formatters',
-    categoryLabel: 'FORMATTER',
-    description:
-      'Format messy or minified HTML markup using Prettier with clean tag nesting, attributes, and indentation.',
-    seoTitle: 'HTML Formatter Online – Beautify & Indent HTML Code | RajDevBox',
-    seoDescription:
-      'Beautify and format HTML markup online using Prettier directly in your browser. Choose indentation width, copy output, or download clean HTML.',
+    categories: ['code-formatters', 'html-tools'],
+    categoryLabel: 'HTML',
+    description: 'Beautify messy or minified HTML documents using the real Prettier formatting engine right in your browser.',
+    seoTitle: 'HTML Formatter Online – Prettier HTML Beautifier | RajDevBox',
+    seoDescription: 'Format and indent HTML markup cleanly in your browser using Prettier standalone.',
     iconName: 'FileCode',
+    languages: ['HTML'],
+    toolType: 'formatter',
+    inputFormat: 'HTML',
+    outputFormat: 'Formatted HTML',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-02',
     featured: true,
-    popular: false,
-    keywords: ['html formatter', 'beautify html', 'pretty html', 'indent html', 'prettier html'],
+    keywords: ['html formatter', 'html beautifier', 'pretty html', 'prettier html'],
     howToUse: [
-      'Paste raw or minified HTML markup into the input editor.',
-      'Select your preferred indentation (2 spaces, 4 spaces, or tabs) and print line width.',
-      'Click Format HTML to reformat tags, attributes, and inline scripts/styles via Prettier.',
-      'Copy the formatted output or download it as an .html file.',
+      'Paste raw or minified HTML into the editor.',
+      'Select 2-space or 4-space indentation.',
+      'Click Format HTML to run Prettier standalone locally.',
     ],
     examples: [
       {
-        title: 'Cleaning Minified Page Markup',
-        input: '<section class="hero"><h1>RajDevBox</h1><p>Fast browser utilities.</p></section>',
-        output: `<section class="hero">\n  <h1>RajDevBox</h1>\n  <p>Fast browser utilities.</p>\n</section>`,
+        title: 'Clean Nested Elements',
+        input: '<div class="card"><h2>Title</h2><p>Content</p></div>',
+        output: '<div class="card">\n  <h2>Title</h2>\n  <p>Content</p>\n</div>',
       },
     ],
-    overviewHeading: 'Consistent HTML Markup Powered by Prettier',
+    overviewHeading: 'Real Prettier Engine in Your Browser',
     overviewParagraphs: [
-      'When inspecting email templates, CMS exports, or production page source, HTML is often collapsed onto a single unreadable line or mixed with inconsistent tabs and spaces.',
-      'RajDevBox bundles Prettier’s standalone HTML parser directly in the browser, ensuring predictable whitespace sensitivity around inline elements, clean attribute wrapping, and properly indented nested DOM trees.',
+      'Unlike naive regex indenters, RajDevBox bundles Prettier standalone to respect inline elements, script tags, attributes, and nested CSS cleanly.',
     ],
     specs: [
-      { feature: 'Formatting Engine', details: 'Prettier Standalone + HTML Parser Plugin' },
-      { feature: 'Indentation Options', details: '2 Spaces, 4 Spaces, or Tab' },
-      { feature: 'Line Wrapping', details: 'Configurable print width (80, 100, or 120 chars)' },
-      { feature: 'Export Format', details: 'One-click Copy & Download (.html)' },
+      { feature: 'Engine', details: 'Prettier Standalone (HTML parser)' },
+      { feature: 'Indentation', details: '2 spaces or 4 spaces' },
+      { feature: 'Export', details: 'Copy & .html download' },
     ],
     faqs: [
-      {
-        question: 'Does the HTML Formatter modify my tag structure?',
-        answer:
-          'Prettier preserves your semantic HTML elements and content while normalizing indentation, attribute quoting, and line breaks cleanly.',
-      },
-      {
-        question: 'What if my HTML contains unclosed tags?',
-        answer:
-          'If HTML contains broken syntax that Prettier cannot parse cleanly, the tool displays the exact parser error with line location so you can fix the markup.',
-      },
+      { question: 'Does it preserve script and style blocks?', answer: 'Yes, Prettier formats embedded scripts and styles intelligently.' },
     ],
-    relatedTools: ['html-minifier', 'css-formatter', 'javascript-formatter'],
-    relatedArticles: [
-      'html-formatting-best-practices',
-      'how-to-minify-html',
-      'frontend-development-utilities',
-    ],
+    relatedTools: ['html-minifier', 'html-entity-encoder-decoder', 'css-formatter'],
   },
   {
     slug: 'css-formatter',
     name: 'CSS Formatter',
     shortTitle: 'CSS Formatter',
     category: 'code-formatters',
-    categoryLabel: 'FORMATTER',
-    description:
-      'Beautify and organize compressed CSS stylesheets with clean selectors, properties, and indentation control.',
-    seoTitle: 'CSS Formatter Online – Beautify & Format CSS Stylesheets | RajDevBox',
-    seoDescription:
-      'Format and beautify minified or messy CSS code online using Prettier in your browser. Customize indentation and copy clean stylesheets.',
+    categories: ['code-formatters', 'css-tools'],
+    categoryLabel: 'CSS',
+    description: 'Format and indent compressed or inconsistent CSS stylesheets with Prettier PostCSS parsing.',
+    seoTitle: 'CSS Formatter Online – Beautify Stylesheets | RajDevBox',
+    seoDescription: 'Format and prettify CSS code locally with customizable indentation powered by Prettier.',
     iconName: 'Paintbrush',
-    featured: false,
-    popular: false,
-    keywords: ['css formatter', 'css beautifier', 'format css', 'unminify css', 'postcss'],
-    howToUse: [
-      'Paste compressed or unformatted CSS rules into the input panel.',
-      'Select your indentation width (2 spaces, 4 spaces, or tabs).',
-      'Click Format CSS to parse and beautify selectors, media queries, and declarations.',
-      'Copy the formatted stylesheet or download it as a .css file.',
-    ],
+    languages: ['CSS'],
+    toolType: 'formatter',
+    inputFormat: 'CSS',
+    outputFormat: 'Formatted CSS',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-02',
+    keywords: ['css formatter', 'css beautifier', 'pretty css', 'indent css'],
+    howToUse: ['Paste minified or messy CSS.', 'Pick 2 or 4 spaces.', 'Click Format CSS and copy or download.'],
     examples: [
       {
-        title: 'Expanding Minified CSS Rules',
-        input: '.btn{display:inline-flex;padding:.75rem 1.5rem;background:#7c3aed;color:#fff;border-radius:12px}',
-        output: `.btn {\n  display: inline-flex;\n  padding: 0.75rem 1.5rem;\n  background: #7c3aed;\n  color: #fff;\n  border-radius: 12px;\n}`,
+        title: 'Expanding Minified Rule',
+        input: '.btn{color:#fff;background:#0B1220;padding:8px 16px}',
+        output: '.btn {\n  color: #fff;\n  background: #0b1220;\n  padding: 8px 16px;\n}',
       },
     ],
-    overviewHeading: 'Readable Stylesheets Without Manual Spacing',
+    overviewHeading: 'Consistent Stylesheets in One Click',
     overviewParagraphs: [
-      'Debugging production CSS bundles or legacy theme files is tedious when every rule sits on one line. Using Prettier’s PostCSS parser in the browser, the RajDevBox CSS Formatter expands minified rules, aligns nested @media and @supports blocks, and standardizes property spacing.',
-      'Because formatting executes locally, proprietary design tokens and internal application stylesheets remain completely private.',
+      'Clean CSS improves code reviews, makes media queries readable, and helps spot duplicate declarations immediately.',
     ],
     specs: [
-      { feature: 'Formatting Engine', details: 'Prettier Standalone + PostCSS Parser Plugin' },
-      { feature: 'Supports Modern CSS', details: 'Grid, Flexbox, CSS Variables, @media, @layer, nesting' },
-      { feature: 'Indentation Control', details: '2 Spaces, 4 Spaces, or Tab' },
-      { feature: 'Export Format', details: 'Clipboard Copy & Download (.css)' },
+      { feature: 'Engine', details: 'Prettier Standalone (PostCSS parser)' },
+      { feature: 'Supports', details: 'CSS variables, @media, @keyframes, Grid/Flexbox' },
     ],
-    faqs: [
-      {
-        question: 'Can the CSS Formatter unminify production .min.css files?',
-        answer:
-          'Yes. Paste any minified CSS bundle and Prettier expands every rule, selector, and media query into neatly indented lines.',
-      },
-      {
-        question: 'Does it support CSS custom properties and @media queries?',
-        answer:
-          'Yes. Modern CSS syntax including --custom-properties, calc(), clamp(), @layer, and responsive @media blocks are fully supported.',
-      },
-    ],
-    relatedTools: ['css-minifier', 'html-formatter', 'color-code-converter'],
-    relatedArticles: [
-      'how-to-format-css',
-      'how-to-minify-css',
-      'how-to-reduce-css-and-javascript-file-size',
-    ],
+    faqs: [{ question: 'Can I expand minified production CSS?', answer: 'Yes, paste single-line CSS to expand it cleanly.' }],
+    relatedTools: ['css-minifier', 'color-code-converter', 'html-formatter'],
   },
   {
     slug: 'javascript-formatter',
     name: 'JavaScript Formatter',
-    shortTitle: 'JavaScript Formatter',
+    shortTitle: 'JS Formatter',
     category: 'code-formatters',
-    categoryLabel: 'FORMATTER',
-    description:
-      'Format modern ES2022+ JavaScript code using Prettier with semicolon, quote, and indentation controls.',
-    seoTitle: 'JavaScript Formatter Online – Prettier JS Code Beautifier | RajDevBox',
-    seoDescription:
-      'Beautify and format JavaScript code online with Prettier. Configure spaces, tabs, quotes, and semicolons directly in your browser.',
+    categories: ['code-formatters', 'javascript-tools', 'programming-tools'],
+    categoryLabel: 'JAVASCRIPT',
+    description: 'Format modern ESNext JavaScript and JSX cleanly using Prettier Babel & Estree plugins in-browser.',
+    seoTitle: 'JavaScript Formatter Online – Prettier JS Beautifier | RajDevBox',
+    seoDescription: 'Beautify and indent JavaScript and ESNext code safely inside your browser with Prettier.',
     iconName: 'FileJson',
+    languages: ['JavaScript', 'TypeScript'],
+    toolType: 'formatter',
+    inputFormat: 'JavaScript',
+    outputFormat: 'Formatted JavaScript',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-03',
     featured: true,
     popular: true,
-    keywords: ['javascript formatter', 'js beautifier', 'prettier js', 'format javascript', 'unminify js'],
-    howToUse: [
-      'Paste JavaScript or ES module code into the editor.',
-      'Configure indentation (2 spaces, 4 spaces, tab), semicolons, and single vs. double quotes.',
-      'Click Format JavaScript to format with Prettier’s Babel AST parser.',
-      'Copy the clean JavaScript output or download it as a .js file.',
-    ],
+    keywords: ['javascript formatter', 'js beautifier', 'prettier js', 'format js'],
+    howToUse: ['Paste JavaScript or JSX source code.', 'Choose tab width (2 or 4 spaces).', 'Click Format JavaScript to output clean code.'],
     examples: [
       {
-        title: 'Beautifying Compact Arrow Functions',
-        input: 'const sum=(arr)=>arr.reduce((a,b)=>a+b,0);export default sum;',
-        output: `const sum = (arr) => arr.reduce((a, b) => a + b, 0);\nexport default sum;`,
+        title: 'Formatting Arrow Function',
+        input: 'const greet=(n)=>{return `Hi ${n}`}',
+        output: 'const greet = (n) => {\n  return `Hi ${n}`;\n};',
       },
     ],
-    overviewHeading: 'AST-Powered JavaScript Formatting with Prettier',
-    overviewParagraphs: [
-      'Consistent JavaScript formatting eliminates style friction during code reviews and makes minified scripts readable again. Unlike regex-based formatters that break template literals or regex tokens, RajDevBox uses Prettier’s real Babel + ESTree parser in your browser.',
-      'It cleanly formats async/await functions, destructuring, optional chaining, ES modules, and JSX snippets while reporting genuine syntax errors with line numbers when code is malformed.',
-    ],
+    overviewHeading: 'Industry-Standard JS Formatting Offline',
+    overviewParagraphs: ['Uses the real Prettier Babel AST parser to normalize spacing, semicolons, quotes, and block indentation securely in your browser.'],
     specs: [
-      { feature: 'Formatting Engine', details: 'Prettier Standalone + Babel & ESTree Plugins' },
-      { feature: 'Style Controls', details: 'Indent width, Semicolons toggle, Single quotes toggle' },
-      { feature: 'Syntax Coverage', details: 'ES6–ES2024, async/await, ESM imports, JSX' },
-      { feature: 'Export Format', details: 'Clipboard Copy & Download (.js)' },
+      { feature: 'Engine', details: 'Prettier Standalone (Babel + Estree)' },
+      { feature: 'Syntax', details: 'ES2022+, async/await, JSX' },
     ],
-    faqs: [
-      {
-        question: 'Does this tool execute my JavaScript code?',
-        answer:
-          'No. Prettier strictly parses your source code into an Abstract Syntax Tree (AST) and prints formatted text without ever running or evaluating the script.',
-      },
-      {
-        question: 'Can it format JSX or modern ES module syntax?',
-        answer:
-          'Yes. Because it uses Prettier’s Babel parser, modern JavaScript features including import/export, optional chaining, nullish coalescing, and JSX are supported.',
-      },
-    ],
-    relatedTools: ['javascript-minifier', 'json-formatter', 'code-minifier'],
-    relatedArticles: [
-      'javascript-formatting-guide',
-      'javascript-minification-explained',
-      'developer-productivity-tips-and-tools',
-    ],
+    faqs: [{ question: 'Is my JavaScript executed when formatted?', answer: 'No. It is parsed as syntax only and never executed.' }],
+    relatedTools: ['javascript-minifier', 'regex-tester', 'jwt-decoder'],
   },
   {
     slug: 'code-minifier',
     name: 'Code Minifier',
     shortTitle: 'Code Minifier',
     category: 'code-minifiers',
+    categories: ['code-minifiers', 'programming-tools', 'html-tools', 'css-tools', 'javascript-tools'],
     categoryLabel: 'MINIFIER',
-    description:
-      'Minify JavaScript, CSS, HTML, or JSON in one workspace with exact before/after byte size and savings.',
-    seoTitle: 'Code Minifier Online – Minify JS, CSS, HTML & JSON | RajDevBox',
-    seoDescription:
-      'Minify JavaScript, CSS, HTML, and JSON online in one fast tool. View real original bytes, minified bytes, and exact size reduction percentage.',
+    description: 'Unified multi-language minifier for HTML, CSS, JavaScript, and JSON with real byte-savings metrics.',
+    seoTitle: 'Code Minifier Online – HTML, CSS, JS & JSON | RajDevBox',
+    seoDescription: 'Compress HTML, CSS, JavaScript, and JSON in one tool with live byte-savings percentages.',
     iconName: 'Minimize2',
-    featured: true,
+    languages: ['HTML', 'CSS', 'JavaScript', 'JSON'],
+    toolType: 'minifier',
+    inputFormat: 'HTML / CSS / JS / JSON',
+    outputFormat: 'Minified Code',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-03',
     popular: true,
-    keywords: ['code minifier', 'minify code', 'compress js css html', 'size reduction'],
-    howToUse: [
-      'Choose your source language: JavaScript, CSS, HTML, or JSON.',
-      'Paste your unminified source code into the editor.',
-      'Click Minify Code to compress using Terser (JS), safe tokenizers (HTML/CSS), or compact JSON serialization.',
-      'Inspect original bytes, minified bytes, and percentage saved, then copy or download the output.',
-    ],
-    examples: [
-      {
-        title: 'Multi-Format Byte Compression',
-        input: 'function greet(name) {\n  const message = "Hello, " + name;\n  return message;\n}',
-        output: 'function greet(n){return"Hello, "+n}',
-        note: 'Terser removes whitespace, folds local variables, and shrinks payload size.',
-      },
-    ],
-    overviewHeading: 'All-in-One Client-Side Code Minification',
-    overviewParagraphs: [
-      'Smaller text payloads transfer faster over mobile networks and parse quicker in browsers, directly improving Core Web Vitals such as First Contentful Paint (FCP) and Largest Contentful Paint (LCP).',
-      'The RajDevBox Code Minifier unifies JavaScript (powered by Terser), CSS, HTML, and JSON minification into one streamlined interface and computes exact UTF-8 byte counts before and after compression.',
-    ],
+    keywords: ['code minifier', 'minify code', 'compress html css js', 'byte savings'],
+    howToUse: ['Pick HTML, CSS, JavaScript, or JSON mode.', 'Paste your source code.', 'Click Minify and check the saved byte percentage.'],
+    examples: [{ title: 'CSS Compression', input: 'body {\n  color: #172033;\n}', output: 'body{color:#172033}' }],
+    overviewHeading: 'All-in-One Asset Compression',
+    overviewParagraphs: ['Switch seamlessly between HTML, CSS, Terser JS, and JSON compaction to inspect production savings immediately.'],
     specs: [
-      { feature: 'Supported Languages', details: 'JavaScript (Terser), CSS, HTML, JSON' },
-      { feature: 'Size Metrics', details: 'Exact UTF-8 original bytes, minified bytes, bytes saved, % reduction' },
-      { feature: 'Safety', details: 'Preserves valid syntax, string literals, and <pre>/<code> blocks' },
-      { feature: 'Export Format', details: 'Clipboard Copy & language-matched file download' },
+      { feature: 'Modes', details: 'HTML, CSS, JavaScript (Terser), JSON' },
+      { feature: 'Metrics', details: 'Original bytes, minified bytes, % saved' },
     ],
-    faqs: [
-      {
-        question: 'How is the size reduction percentage calculated?',
-        answer:
-          'RajDevBox measures exact UTF-8 byte lengths using TextEncoder on both the input and minified output, then calculates ((original - minified) / original) × 100.',
-      },
-      {
-        question: 'Should I keep my unminified source files?',
-        answer:
-          'Always keep your readable source code in version control and only serve minified bundles in production builds.',
-      },
-    ],
-    relatedTools: ['javascript-minifier', 'css-minifier', 'html-minifier'],
-    relatedArticles: [
-      'what-is-code-minification',
-      'how-to-optimize-website-code',
-      'how-to-reduce-css-and-javascript-file-size',
-    ],
+    faqs: [{ question: 'Which JS engine powers minification?', answer: 'Real Terser minification runs directly inside your browser.' }],
+    relatedTools: ['html-minifier', 'css-minifier', 'javascript-minifier'],
   },
   {
     slug: 'html-minifier',
     name: 'HTML Minifier',
     shortTitle: 'HTML Minifier',
     category: 'code-minifiers',
-    categoryLabel: 'MINIFIER',
-    description:
-      'Compress HTML markup by collapsing safe whitespace and comments while preserving valid DOM structure.',
+    categories: ['code-minifiers', 'html-tools'],
+    categoryLabel: 'HTML',
+    description: 'Remove HTML comments and redundant whitespace while safely protecting pre, textarea, script, and style tags.',
     seoTitle: 'HTML Minifier Online – Compress HTML Safely | RajDevBox',
-    seoDescription:
-      'Minify HTML online while preserving <pre>, <code>, <textarea>, and inline scripts. View exact before-and-after byte savings instantly.',
+    seoDescription: 'Minify HTML online by stripping comments and collapsing whitespace while preserving script and pre blocks.',
     iconName: 'Code2',
-    featured: false,
-    popular: false,
-    keywords: ['html minifier', 'compress html', 'minify html online', 'reduce html size'],
-    howToUse: [
-      'Paste your HTML document or template snippet into the input editor.',
-      'Toggle options for stripping HTML comments and collapsing inter-tag whitespace.',
-      'Click Minify HTML to generate valid compressed markup.',
-      'Review original vs. minified byte counts, then copy or download your .min.html file.',
-    ],
-    examples: [
-      {
-        title: 'Stripping Comments & Redundant Whitespace',
-        input: '<!-- Hero Card -->\n<div class="card">\n  <h2>Title</h2>\n  <p>Clean   text</p>\n</div>',
-        output: '<div class="card"><h2>Title</h2><p>Clean text</p></div>',
-      },
-    ],
-    overviewHeading: 'Safe HTML Compression Without Breaking Preformatted Blocks',
-    overviewParagraphs: [
-      'Naive regex replacements can corrupt HTML by collapsing whitespace inside <pre>, <code>, <textarea>, <script>, or <style> tags. The RajDevBox HTML Minifier isolates protected blocks before compressing surrounding markup.',
-      'It removes unnecessary HTML comments, trims redundant indentation between tags, and reports exact UTF-8 byte reductions right in your browser.',
-    ],
-    specs: [
-      { feature: 'Protected Tags', details: 'Preserves <pre>, <code>, <textarea>, <script>, <style>' },
-      { feature: 'Configurable Options', details: 'Remove HTML comments, collapse inter-tag whitespace' },
-      { feature: 'Byte Telemetry', details: 'Original bytes, minified bytes, savings percentage' },
-      { feature: 'Privacy', details: '100% browser-local execution' },
-    ],
-    faqs: [
-      {
-        question: 'Will HTML minification break my <pre> or <code> snippets?',
-        answer:
-          'No. The minifier extracts <pre>, <code>, <textarea>, <script>, and <style> blocks prior to whitespace compression and restores them verbatim.',
-      },
-      {
-        question: 'Does minifying HTML still matter if my server uses Gzip or Brotli?',
-        answer:
-          'Yes. Minification and HTTP compression work together—removing comments and redundant spacing reduces both compressed transfer size and HTML parser work.',
-      },
-    ],
-    relatedTools: ['html-formatter', 'css-minifier', 'code-minifier'],
-    relatedArticles: [
-      'how-to-minify-html',
-      'html-formatting-best-practices',
-      'how-to-optimize-website-code',
-    ],
+    languages: ['HTML'],
+    toolType: 'minifier',
+    inputFormat: 'HTML',
+    outputFormat: 'Minified HTML',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-04',
+    keywords: ['html minifier', 'compress html', 'minify html'],
+    howToUse: ['Paste HTML markup.', 'Toggle comment removal and whitespace collapsing.', 'Copy or download the compressed HTML.'],
+    examples: [{ title: 'Strip Comments', input: '<!-- nav -->\n<nav>  <a>Home</a>  </nav>', output: '<nav><a>Home</a></nav>' }],
+    overviewHeading: 'Smaller HTML Payloads Without Breaking Preformatted Blocks',
+    overviewParagraphs: ['Protects <pre>, <textarea>, <script>, and <style> contents automatically while trimming comments and inter-tag whitespace.'],
+    specs: [{ feature: 'Safe Guards', details: 'Protects pre, textarea, script, style' }, { feature: 'Options', details: 'Remove comments, collapse whitespace' }],
+    faqs: [{ question: 'Will it break <pre> code blocks?', answer: 'No, preformatted blocks are temporarily tokenized and restored untouched.' }],
+    relatedTools: ['html-formatter', 'html-entity-encoder-decoder', 'css-minifier'],
   },
   {
     slug: 'css-minifier',
     name: 'CSS Minifier',
     shortTitle: 'CSS Minifier',
     category: 'code-minifiers',
-    categoryLabel: 'MINIFIER',
-    description:
-      'Minify CSS stylesheets by safely removing comments, redundant spaces, and trailing semicolons.',
-    seoTitle: 'CSS Minifier Online – Compress CSS Files Fast | RajDevBox',
-    seoDescription:
-      'Minify CSS online safely in your browser. Strip comments and redundant whitespace while preserving strings, calc() spaces, and media queries.',
+    categories: ['code-minifiers', 'css-tools'],
+    categoryLabel: 'CSS',
+    description: 'Strip comments, whitespace, and trailing semicolons from CSS stylesheets with instant compression metrics.',
+    seoTitle: 'CSS Minifier Online – Compress Stylesheets | RajDevBox',
+    seoDescription: 'Minify CSS stylesheets online to shrink transfer size with zero uploads.',
     iconName: 'Sparkles',
-    featured: false,
-    popular: false,
-    keywords: ['css minifier', 'compress css', 'minify stylesheet', 'css optimizer'],
-    howToUse: [
-      'Paste your CSS stylesheet into the input editor.',
-      'Click Minify CSS to remove /* comments */, newlines, and unnecessary delimiters safely.',
-      'Check the byte savings bar showing original size, minified size, and reduction percentage.',
-      'Copy the minified CSS or download it as a .min.css file.',
-    ],
-    examples: [
-      {
-        title: 'Compressing Stylesheet Rules',
-        input: '/* Primary button */\n.btn-primary {\n  background-color: #7c3aed;\n  padding: 12px 24px;\n  width: calc(100% - 2rem);\n}',
-        output: '.btn-primary{background-color:#7c3aed;padding:12px 24px;width:calc(100% - 2rem)}',
-        note: 'Notice that required spaces inside calc(100% - 2rem) are preserved safely.',
-      },
-    ],
-    overviewHeading: 'Why Safe CSS Tokenization Matters',
-    overviewParagraphs: [
-      'CSS is render-blocking: browsers pause painting until linked stylesheets are fetched and parsed. Trimming comments, line breaks, and redundant trailing semicolons reduces transfer size and speeds up first render.',
-      'RajDevBox uses a string-aware CSS minifier that protects quoted strings, url(...) paths, and operators inside calc() expressions so valid styles never break after compression.',
-    ],
-    specs: [
-      { feature: 'Comment Stripping', details: 'Removes /* ... */ comments safely outside strings' },
-      { feature: 'Syntax Protection', details: 'Preserves quoted strings, data URIs, media queries, and calc() spacing' },
-      { feature: 'Optimization', details: 'Trims redundant whitespace and trailing block semicolons' },
-      { feature: 'Export Format', details: 'Clipboard Copy & Download (.min.css)' },
-    ],
-    faqs: [
-      {
-        question: 'Does the CSS Minifier break calc() expressions?',
-        answer:
-          'No. The minifier preserves spaces around + and - operators inside calc() expressions, which CSS requires to parse arithmetic properly.',
-      },
-      {
-        question: 'Are quoted strings like content: "  " preserved?',
-        answer:
-          'Yes. Single- and double-quoted strings are tokenized and kept untouched during minification.',
-      },
-    ],
-    relatedTools: ['css-formatter', 'code-minifier', 'html-minifier'],
-    relatedArticles: [
-      'how-to-minify-css',
-      'how-to-format-css',
-      'how-to-reduce-css-and-javascript-file-size',
-    ],
+    languages: ['CSS'],
+    toolType: 'minifier',
+    inputFormat: 'CSS',
+    outputFormat: 'Minified CSS',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-04',
+    keywords: ['css minifier', 'compress css', 'minify stylesheet'],
+    howToUse: ['Paste CSS code.', 'Click Minify CSS.', 'Compare byte savings and copy output.'],
+    examples: [{ title: 'Rule Compression', input: '/* base */\na { color: #06B6D4; }', output: 'a{color:#06B6D4}' }],
+    overviewHeading: 'Fast CSS Optimization',
+    overviewParagraphs: ['Strips block comments, redundant spaces around selectors/delimiters, and unnecessary final semicolons cleanly.'],
+    specs: [{ feature: 'Removes', details: 'Comments, whitespace, final semicolons' }],
+    faqs: [{ question: 'Does it preserve CSS variables?', answer: 'Yes, custom properties remain intact.' }],
+    relatedTools: ['css-formatter', 'color-code-converter', 'code-minifier'],
   },
   {
     slug: 'javascript-minifier',
     name: 'JavaScript Minifier',
-    shortTitle: 'JavaScript Minifier',
+    shortTitle: 'JS Minifier',
     category: 'code-minifiers',
-    categoryLabel: 'MINIFIER',
-    description:
-      'Minify ES6+ JavaScript using Terser with dead-code compression, variable mangling, and clear error reporting.',
+    categories: ['code-minifiers', 'javascript-tools'],
+    categoryLabel: 'JAVASCRIPT',
+    description: 'Compress and optionally mangle JavaScript using the real Terser compiler directly in your browser.',
     seoTitle: 'JavaScript Minifier Online – Terser JS Compressor | RajDevBox',
-    seoDescription:
-      'Minify modern JavaScript code online using Terser directly in your browser. Reduce bundle size with variable mangling, compression, and syntax error alerts.',
+    seoDescription: 'Minify and mangle JavaScript locally with Terser and view exact byte savings.',
     iconName: 'Zap',
-    featured: true,
-    popular: true,
-    keywords: ['javascript minifier', 'terser online', 'minify js', 'compress javascript', 'uglify js'],
-    howToUse: [
-      'Paste modern JavaScript (ES6–ES2024) code into the input editor.',
-      'Toggle Terser options: Enable Variable Mangling and Dead-Code Compression.',
-      'Click Minify JavaScript to run Terser locally in your browser.',
-      'Review byte savings or syntax error line details, then copy or download .min.js.',
-    ],
-    examples: [
-      {
-        title: 'Compressing a Utility Function with Terser',
-        input: 'export function calculateDiscount(price, percent) {\n  if (price <= 0) return 0;\n  const savings = (price * percent) / 100;\n  return Number((price - savings).toFixed(2));\n}',
-        output: 'export function calculateDiscount(e,r){if(e<=0)return 0;const t=e*r/100;return Number((e-t).toFixed(2))}',
-      },
-    ],
-    overviewHeading: 'Production-Grade JavaScript Minification Powered by Terser',
-    overviewParagraphs: [
-      'Modern web applications ship substantial JavaScript bundles. Removing whitespace alone barely scratches the surface—real minification requires AST analysis to shorten local identifiers, fold constant expressions, and eliminate unreachable branches safely.',
-      'RajDevBox runs the genuine Terser minifier right inside your browser. If your code contains a syntax error, Terser reports the exact line and column so you can resolve it immediately.',
-    ],
-    specs: [
-      { feature: 'Minification Engine', details: 'Genuine Terser v5 ES6+ Parser & Compressor' },
-      { feature: 'Configurable Passes', details: 'Variable Mangling & AST Compression toggles' },
-      { feature: 'Error Reporting', details: 'Exact syntax error message, line, and column' },
-      { feature: 'Export Format', details: 'Clipboard Copy & Download (.min.js)' },
-    ],
-    faqs: [
-      {
-        question: 'Does Terser support modern JavaScript like async/await and optional chaining?',
-        answer:
-          'Yes. Terser natively parses and minifies ES6+ features including arrow functions, classes, ES modules, async/await, and optional chaining.',
-      },
-      {
-        question: 'What does Mangle Variable Names do?',
-        answer:
-          'Mangling renames local function parameters and internal variables to short 1–2 letter identifiers while preserving exported names and global references.',
-      },
-    ],
-    relatedTools: ['javascript-formatter', 'code-minifier', 'json-formatter'],
-    relatedArticles: [
-      'javascript-minification-explained',
-      'what-is-code-minification',
-      'how-to-reduce-css-and-javascript-file-size',
-    ],
+    languages: ['JavaScript'],
+    toolType: 'minifier',
+    inputFormat: 'JavaScript',
+    outputFormat: 'Minified JavaScript',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-04',
+    keywords: ['javascript minifier', 'js minify', 'terser online', 'compress js'],
+    howToUse: ['Paste JavaScript.', 'Toggle identifier mangling and comment stripping.', 'Click Minify JS and copy the output.'],
+    examples: [{ title: 'Terser Minification', input: 'function add(first, second) { return first + second; }', output: 'function add(n,d){return n+d}' }],
+    overviewHeading: 'Production-Grade Terser Minification',
+    overviewParagraphs: ['Dead-code elimination, variable mangling, and safe compression run entirely on your device using Terser.'],
+    specs: [{ feature: 'Engine', details: 'Terser (browser bundle)' }, { feature: 'Options', details: 'Mangle names, strip comments' }],
+    faqs: [{ question: 'Can I turn off variable mangling?', answer: 'Yes, uncheck Mangle Names if you want readable identifiers.' }],
+    relatedTools: ['javascript-formatter', 'code-minifier', 'json-minifier'],
   },
   {
     slug: 'base64-encoder',
     name: 'Base64 Encoder',
     shortTitle: 'Base64 Encoder',
     category: 'encoding-decoding',
+    categories: ['encoding-decoding', 'developer-utilities'],
     categoryLabel: 'ENCODING',
-    description:
-      'Encode plain text, JSON, or international UTF-8 characters into standard or URL-safe Base64 strings.',
+    description: 'Encode plain text or full UTF-8 strings (including emoji and international scripts) into standard Base64.',
     seoTitle: 'Base64 Encoder Online – UTF-8 Safe Text to Base64 | RajDevBox',
-    seoDescription:
-      'Encode text to Base64 online with proper UTF-8 multibyte support and optional URL-safe output. Fast, accurate, 100% client-side Base64 encoder.',
+    seoDescription: 'Encode UTF-8 text into Base64 instantly in your browser with optional URL-safe output.',
     iconName: 'Lock',
-    featured: false,
+    languages: ['Text', 'JavaScript', 'Python', 'Other'],
+    toolType: 'encoder-decoder',
+    inputFormat: 'UTF-8 Text',
+    outputFormat: 'Base64 String',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-05',
+    featured: true,
     popular: true,
-    keywords: ['base64 encoder', 'text to base64', 'utf-8 base64', 'url safe base64'],
-    howToUse: [
-      'Enter or paste any plain text, JSON snippet, or Unicode string into the input box.',
-      'Optionally toggle URL-Safe Base64 (replaces + with - and / with _ and strips = padding).',
-      'View the UTF-8 safe Base64 output instantaneously or click Encode Base64.',
-      'Copy the encoded string or download it as a .txt file.',
-    ],
-    examples: [
-      {
-        title: 'Encoding UTF-8 Text',
-        input: 'RajDevBox — Code Smarter!',
-        output: 'UmFqRGV2Qm94IOKAlCBDb2RlIFNtYXJ0ZXIh',
-        note: 'Handles em-dashes, accents, and emoji accurately via UTF-8 byte encoding.',
-      },
-    ],
-    overviewHeading: 'Why UTF-8 Safe Base64 Encoding Matters',
-    overviewParagraphs: [
-      'JavaScript’s built-in window.btoa() function throws an InvalidCharacterError whenever a string contains characters outside the Latin-1 range—such as curly quotes, Devanagari script, accented characters, or emojis.',
-      'RajDevBox encodes input strings into UTF-8 bytes via TextEncoder before converting to Base64, guaranteeing standards-compliant RFC 4648 output for every Unicode character.',
-    ],
-    specs: [
-      { feature: 'Character Encoding', details: 'Full UTF-8 via native TextEncoder API' },
-      { feature: 'Modes', details: 'Standard Base64 (RFC 4648) & URL-Safe Base64 (RFC 4648 §5)' },
-      { feature: 'Size Telemetry', details: 'Input byte length vs. encoded character length' },
-      { feature: 'Important Note', details: 'Base64 is encoding, not encryption—do not rely on it for secrecy' },
-    ],
-    faqs: [
-      {
-        question: 'Is Base64 encoding a form of encryption?',
-        answer:
-          'No. Base64 is a reversible text encoding scheme designed for transporting binary or special data safely across text protocols. Anyone can decode a Base64 string without a key.',
-      },
-      {
-        question: 'When should I use URL-Safe Base64?',
-        answer:
-          'Use URL-Safe Base64 for JWT segments, query parameters, and filenames where + , / , and = characters would otherwise require URL percent-encoding.',
-      },
-    ],
-    relatedTools: ['base64-decoder', 'url-encoder', 'hash-generator'],
-    relatedArticles: [
-      'base64-encoding-explained',
-      'base64-encoding-vs-encryption',
-      'how-url-encoding-works',
-    ],
+    keywords: ['base64 encoder', 'text to base64', 'utf8 base64', 'url safe base64'],
+    howToUse: ['Enter any UTF-8 text.', 'Choose standard or URL-safe Base64.', 'Copy the encoded string instantly.'],
+    examples: [{ title: 'Simple String', input: 'RajDevBox', output: 'UmFqRGV2Qm94' }],
+    overviewHeading: 'UTF-8 Accurate Base64 Encoding',
+    overviewParagraphs: ['Uses TextEncoder byte conversion so international characters (Hindi, Japanese, French accents, emoji) encode cleanly without btoa InvalidCharacterError.'],
+    specs: [{ feature: 'Encoding', details: 'RFC 4648 Standard & URL-safe' }, { feature: 'Unicode', details: 'Full UTF-8 multibyte support' }],
+    faqs: [{ question: 'Is Base64 encryption?', answer: 'No. Base64 is reversible encoding for transport, never security or encryption.' }],
+    relatedTools: ['base64-decoder', 'url-encoder', 'jwt-decoder'],
   },
   {
     slug: 'base64-decoder',
     name: 'Base64 Decoder',
     shortTitle: 'Base64 Decoder',
     category: 'encoding-decoding',
+    categories: ['encoding-decoding', 'developer-utilities'],
     categoryLabel: 'ENCODING',
-    description:
-      'Validate and decode standard or URL-safe Base64 strings back into crisp UTF-8 text locally.',
-    seoTitle: 'Base64 Decoder Online – Decode Base64 to UTF-8 Text | RajDevBox',
-    seoDescription:
-      'Decode standard and URL-safe Base64 strings to UTF-8 text online with strict validation and clear error messages. Runs locally in your browser.',
+    description: 'Decode standard or URL-safe Base64 strings back into clean UTF-8 text with instant validation.',
+    seoTitle: 'Base64 Decoder Online – Base64 to UTF-8 Text | RajDevBox',
+    seoDescription: 'Decode standard and URL-safe Base64 strings back to UTF-8 text right inside your browser.',
     iconName: 'Unlock',
-    featured: false,
-    popular: false,
-    keywords: ['base64 decoder', 'decode base64', 'base64 to text', 'utf-8 decoder'],
-    howToUse: [
-      'Paste a standard or URL-safe Base64 string into the input box.',
-      'Click Decode Base64 to validate characters, normalize padding, and decode UTF-8 bytes.',
-      'If the input contains invalid Base64 characters or corrupt length, inspect the clear error alert.',
-      'Copy the decoded plain text or download it as a .txt file.',
-    ],
-    examples: [
-      {
-        title: 'Decoding a Base64 Payload',
-        input: 'eyJyb2xlIjoiZGV2ZWxvcGVyIiwiYWN0aXZlIjp0cnVlfQ==',
-        output: '{"role":"developer","active":true}',
-      },
-    ],
-    overviewHeading: 'Strict Validation & Clean UTF-8 Decoding',
-    overviewParagraphs: [
-      'Developers frequently decode JWT payloads, Basic Auth headers, webhook tokens, and email MIME chunks while troubleshooting APIs. Using a server-based decoder risks exposing tokens in remote access logs.',
-      'The RajDevBox Base64 Decoder validates input formatting locally, automatically supports URL-safe Base64 (- and _), and decodes raw bytes through TextDecoder with proper UTF-8 fidelity.',
-    ],
-    specs: [
-      { feature: 'Accepted Formats', details: 'Standard Base64 & URL-Safe Base64 (auto-normalized)' },
-      { feature: 'Validation', details: 'Strict alphabet & length checks before decoding' },
-      { feature: 'Unicode Fidelity', details: 'Native TextDecoder("utf-8") multibyte reconstruction' },
-      { feature: 'Privacy', details: 'Zero server transmission; safe for local token inspection' },
-    ],
-    faqs: [
-      {
-        question: 'Can this decoder handle JWT payload segments without = padding?',
-        answer:
-          'Yes. RajDevBox automatically normalizes URL-safe characters (- and _) and restores missing trailing = padding before decoding.',
-      },
-      {
-        question: 'Why does my Base64 string show an invalid format error?',
-        answer:
-          'Valid Base64 only allows A–Z, a–z, 0–9, +, / (or - and _ in URL-safe mode) and = padding. Extra prefix text like "data:text/plain;base64," should be removed first.',
-      },
-    ],
-    relatedTools: ['base64-encoder', 'json-formatter', 'url-decoder'],
-    relatedArticles: [
-      'base64-encoding-explained',
-      'base64-encoding-vs-encryption',
-      'what-is-json-and-how-to-format-json',
-    ],
+    languages: ['Text', 'JavaScript', 'Python', 'Other'],
+    toolType: 'encoder-decoder',
+    inputFormat: 'Base64 String',
+    outputFormat: 'UTF-8 Text',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-05',
+    popular: true,
+    keywords: ['base64 decoder', 'decode base64', 'base64 to text'],
+    howToUse: ['Paste a standard or URL-safe Base64 string.', 'Decode automatically or click Decode.', 'Copy or download the decoded UTF-8 output.'],
+    examples: [{ title: 'Decode Brand String', input: 'UmFqRGV2Qm94', output: 'RajDevBox' }],
+    overviewHeading: 'Safe Base64 & Base64URL Decoding',
+    overviewParagraphs: ['Automatically strips line breaks, normalizes URL-safe `-` and `_` characters, pads missing `=`, and decodes UTF-8 multibyte sequences accurately.'],
+    specs: [{ feature: 'Variants', details: 'Standard Base64 & Base64URL' }, { feature: 'Validation', details: 'Strict character check with clear error messaging' }],
+    faqs: [{ question: 'Does it decode Base64URL JWT parts?', answer: 'Yes, though our dedicated JWT Decoder shows headers, payloads, and expiry timestamps directly.' }],
+    relatedTools: ['base64-encoder', 'jwt-decoder', 'url-decoder'],
   },
   {
     slug: 'url-encoder',
     name: 'URL Encoder',
     shortTitle: 'URL Encoder',
     category: 'encoding-decoding',
+    categories: ['encoding-decoding', 'developer-utilities'],
     categoryLabel: 'ENCODING',
-    description:
-      'Percent-encode URL query parameters or full URIs accurately with encodeURIComponent and encodeURI modes.',
-    seoTitle: 'URL Encoder Online – Percent-Encode Query Strings | RajDevBox',
-    seoDescription:
-      'Encode URL components and query parameters online with encodeURIComponent and encodeURI modes. Fast, free, browser-based URL encoder.',
+    description: 'Percent-encode query parameters (`encodeURIComponent`) or full URLs (`encodeURI`) with UTF-8 precision.',
+    seoTitle: 'URL Encoder Online – Percent Encode Query Strings | RajDevBox',
+    seoDescription: 'Encode URL query parameters and full URLs accurately using encodeURIComponent and encodeURI.',
     iconName: 'Link2',
-    featured: false,
-    popular: false,
-    keywords: ['url encoder', 'percent encode', 'encodeuricomponent', 'query string encoder'],
-    howToUse: [
-      'Paste a raw query value, redirect link, or full URL into the input field.',
-      'Choose Component Mode (encodeURIComponent — best for query parameter values) or Full URI Mode (encodeURI — keeps ://, /, ?, & intact).',
-      'View or click Encode URL to produce the RFC 3986 percent-encoded string.',
-      'Copy the encoded output with one click.',
-    ],
-    examples: [
-      {
-        title: 'Encoding a Query Parameter Value',
-        input: 'https://rajdevbox.online/search?q=json & css',
-        output: 'https%3A%2F%2Frajdevbox.online%2Fsearch%3Fq%3Djson%20%26%20css',
-        note: 'Using Component Mode safely encodes ?, &, =, and spaces inside a redirect_uri parameter.',
-      },
-    ],
-    overviewHeading: 'Understanding encodeURIComponent vs. encodeURI',
-    overviewParagraphs: [
-      'URLs only permit a safe subset of ASCII characters. Spaces, non-ASCII Unicode letters, and reserved delimiters like &, =, #, and ? can corrupt query strings if inserted raw into a link or API endpoint.',
-      'RajDevBox lets you switch explicitly between encodeURIComponent (ideal for individual query values) and encodeURI (ideal for encoding spaces and Unicode inside an entire URL while leaving structural punctuation intact).',
-    ],
-    specs: [
-      { feature: 'Component Mode', details: 'encodeURIComponent — encodes reserved URL delimiters' },
-      { feature: 'Full URI Mode', details: 'encodeURI — preserves protocol, slashes, and query markers' },
-      { feature: 'Space Option', details: 'Standard %20 or Form-Encoded + option' },
-      { feature: 'Execution', details: 'Instant client-side JavaScript encoding' },
-    ],
-    faqs: [
-      {
-        question: 'When should I use encodeURIComponent instead of encodeURI?',
-        answer:
-          'Use encodeURIComponent whenever you are placing a dynamic value inside a query parameter (such as ?redirect=...). Use encodeURI only when encoding a complete URL whose structure you want to keep.',
-      },
-      {
-        question: 'Why are spaces encoded as %20 instead of +?',
-        answer:
-          'RFC 3986 specifies %20 for spaces in URLs, whereas + is specifically used in application/x-www-form-urlencoded form bodies. RajDevBox supports both.',
-      },
-    ],
-    relatedTools: ['url-decoder', 'base64-encoder', 'regex-tester'],
-    relatedArticles: [
-      'how-url-encoding-works',
-      'base64-encoding-explained',
-      'essential-tools-for-web-developers',
-    ],
+    languages: ['Text', 'JavaScript', 'HTML'],
+    toolType: 'encoder-decoder',
+    inputFormat: 'Plain Text / URL',
+    outputFormat: 'Percent-Encoded URL',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-06',
+    keywords: ['url encoder', 'urlencode', 'encodeuricomponent', 'percent encoding'],
+    howToUse: ['Paste raw text or a full URL.', 'Choose Component mode (query values) or Full URL mode.', 'Copy the encoded result.'],
+    examples: [{ title: 'Query Parameter', input: 'hello world & code=1', output: 'hello%20world%20%26%20code%3D1' }],
+    overviewHeading: 'Component vs Full URL Encoding',
+    overviewParagraphs: ['Toggle effortlessly between encodeURIComponent for query parameter values and encodeURI when preserving URL structural delimiters like :, /, ?, and &.'],
+    specs: [{ feature: 'Modes', details: 'encodeURIComponent & encodeURI' }],
+    faqs: [{ question: 'When should I use Component mode?', answer: 'Whenever encoding user input or values inside query parameters like `?q=...`.' }],
+    relatedTools: ['url-decoder', 'html-entity-encoder-decoder', 'base64-encoder'],
   },
   {
     slug: 'url-decoder',
     name: 'URL Decoder',
     shortTitle: 'URL Decoder',
     category: 'encoding-decoding',
+    categories: ['encoding-decoding', 'developer-utilities'],
     categoryLabel: 'ENCODING',
-    description:
-      'Decode percent-encoded URLs and query strings back into readable text with graceful error handling.',
+    description: 'Decode percent-encoded URLs and query strings back into readable UTF-8 text with `+` space support.',
     seoTitle: 'URL Decoder Online – Decode Percent-Encoded URLs | RajDevBox',
-    seoDescription:
-      'Decode URL-encoded strings and query parameters online cleanly. Handles + spaces and malformed percent sequences gracefully in your browser.',
+    seoDescription: 'Decode percent-encoded URL strings and query parameters safely in your browser.',
     iconName: 'Unlink',
-    featured: false,
-    popular: false,
-    keywords: ['url decoder', 'decodeuricomponent', 'unescape url', 'query string decoder'],
-    howToUse: [
-      'Paste a percent-encoded URL or query parameter string into the input box.',
-      'Select Component Mode or Full URI Mode, and choose whether + symbols should convert to spaces.',
-      'Click Decode URL to view the clean human-readable string.',
-      'Copy the decoded result or inspect malformed % sequence errors if the input is truncated.',
-    ],
-    examples: [
-      {
-        title: 'Decoding an Analytics Query String',
-        input: 'name%3DRaj%20Singh%26topic%3DDeveloper%20Tools%20%26%20APIs',
-        output: 'name=Raj Singh&topic=Developer Tools & APIs',
-      },
-    ],
-    overviewHeading: 'Graceful Decoding for Real-World Query Strings',
-    overviewParagraphs: [
-      'Server logs, OAuth callbacks, and marketing tracking links often contain deeply nested percent-encoded strings such as %3A%2F%2F or %2520. Decoding them accurately helps you inspect redirect destinations and diagnose double-encoding bugs.',
-      'If an input contains an incomplete hex sequence like %2 or invalid UTF-8 byte sequence, RajDevBox catches the URIError cleanly and explains why decoding failed.',
-    ],
-    specs: [
-      { feature: 'Modes', details: 'decodeURIComponent & decodeURI' },
-      { feature: 'Form Space Support', details: 'Optional toggle to convert + to space' },
-      { feature: 'Error Handling', details: 'Graceful URIError diagnostics for malformed % sequences' },
-      { feature: 'Privacy', details: 'Runs locally in your browser without logging URLs' },
-    ],
-    faqs: [
-      {
-        question: 'Why did I receive a Malformed URI Sequence error?',
-        answer:
-          'A % character must be followed by two valid hexadecimal digits (0–9, A–F) representing valid UTF-8 bytes. A stray % sign like "100%" without encoding as %25 triggers a URIError.',
-      },
-      {
-        question: 'Can I decode double-encoded URLs?',
-        answer:
-          'Yes. If a URL was encoded twice (e.g., %2520), click Decode URL once to get %20, then copy the output back into input to decode the second layer.',
-      },
-    ],
-    relatedTools: ['url-encoder', 'base64-decoder', 'regex-tester'],
-    relatedArticles: [
-      'how-url-encoding-works',
-      'best-free-online-developer-tools',
-      'essential-tools-for-web-developers',
-    ],
+    languages: ['Text', 'JavaScript', 'HTML'],
+    toolType: 'encoder-decoder',
+    inputFormat: 'Encoded URL',
+    outputFormat: 'Readable Text / URL',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-06',
+    keywords: ['url decoder', 'urldecode', 'decodeuricomponent'],
+    howToUse: ['Paste an encoded URL or query value.', 'Toggle treating `+` as space if decoding form data.', 'Copy the readable output.'],
+    examples: [{ title: 'Form Value Decode', input: 'hello%20world%20%26%20code%3D1', output: 'hello world & code=1' }],
+    overviewHeading: 'Readable Query Strings in Seconds',
+    overviewParagraphs: ['Quickly inspect OAuth callbacks, webhook query parameters, and form-encoded payloads safely on-device.'],
+    specs: [{ feature: 'Support', details: 'UTF-8 percent sequences & optional + to space' }],
+    faqs: [{ question: 'Why does decoding sometimes throw a malformed URI error?', answer: 'A bare `%` not followed by two hexadecimal digits is invalid percent-encoding.' }],
+    relatedTools: ['url-encoder', 'base64-decoder', 'jwt-decoder'],
   },
   {
     slug: 'uuid-generator',
     name: 'UUID Generator',
     shortTitle: 'UUID Generator',
     category: 'developer-utilities',
+    categories: ['developer-utilities', 'programming-tools'],
     categoryLabel: 'UTILITY',
-    description:
-      'Generate cryptographically secure RFC 4122 Version 4 UUIDs individually or in batches with copy and download.',
-    seoTitle: 'UUID Generator Online – Cryptographic UUID v4 Bulk Generator | RajDevBox',
-    seoDescription:
-      'Generate valid RFC 4122 UUID v4 identifiers instantly using Web Crypto. Create up to 100 UUIDs at once with uppercase, hyphen, and download options.',
+    description: 'Generate 1 to 100 cryptographically strong RFC 4122 UUID v4 identifiers locally using Web Crypto.',
+    seoTitle: 'UUID Generator Online – Cryptographic UUID v4 | RajDevBox',
+    seoDescription: 'Generate bulk RFC 4122 UUID v4 values using window.crypto.randomUUID with custom casing and formats.',
     iconName: 'Fingerprint',
+    languages: ['JavaScript', 'TypeScript', 'Python', 'SQL', 'Other'],
+    toolType: 'generator',
+    inputFormat: 'Generator Options',
+    outputFormat: 'UUID v4 List / JSON',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-07',
     featured: true,
     popular: true,
-    latest: true,
-    keywords: ['uuid generator', 'uuid v4', 'guid generator', 'bulk uuid', 'random uuid'],
-    howToUse: [
-      'Choose how many UUID v4 values you need (1 to 100).',
-      'Customize formatting options: uppercase/lowercase, include or strip hyphens, or wrap in quotes/braces.',
-      'Click Generate UUIDs to create cryptographically random identifiers via Web Crypto.',
-      'Copy individual UUIDs, copy the entire list, or download as a .txt file.',
-    ],
-    examples: [
-      {
-        title: 'Standard RFC 4122 UUID v4',
-        input: 'Count: 1, Lowercase, With Hyphens',
-        output: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
-        note: 'The 13th hex digit is always "4" (version 4) and the 17th hex digit is 8, 9, a, or b (RFC 4122 variant).',
-      },
-    ],
-    overviewHeading: 'Cryptographically Strong UUID v4 Generation',
-    overviewParagraphs: [
-      'Universally Unique Identifiers (UUIDs) let distributed services, databases, and client apps create globally unique primary keys without coordinating through a central counter.',
-      'RajDevBox generates UUID v4 values using the browser’s native crypto.randomUUID() API (with a crypto.getRandomValues() RFC 4122 fallback), providing 122 bits of cryptographically secure entropy—never weak Math.random() guesses.',
-    ],
-    specs: [
-      { feature: 'Standard', details: 'RFC 4122 / RFC 9562 Version 4 (Random)' },
-      { feature: 'Randomness Source', details: 'CSPRNG via window.crypto.randomUUID / getRandomValues' },
-      { feature: 'Batch Size', details: '1 to 100 UUIDs per generation' },
-      { feature: 'Formatting', details: 'Lowercase, Uppercase, No-Hyphens, Quoted CSV, JSON Array' },
-    ],
-    faqs: [
-      {
-        question: 'What is the chance of generating two identical UUID v4 values?',
-        answer:
-          'With 122 random bits (5.3 × 10^36 possible values), the probability of a collision in practical engineering systems is astronomically close to zero.',
-      },
-      {
-        question: 'Is a GUID the same as a UUID?',
-        answer:
-          'Yes. GUID (Globally Unique Identifier) is Microsoft’s term for the same 128-bit identifier format standardized as UUID in RFC 4122.',
-      },
-    ],
-    relatedTools: ['hash-generator', 'timestamp-converter', 'json-formatter'],
-    relatedArticles: [
-      'uuid-explained-types-and-uses',
-      'how-to-generate-uuid-values',
-      'best-free-online-developer-tools',
-    ],
+    keywords: ['uuid generator', 'guid generator', 'uuid v4', 'random uuid'],
+    howToUse: ['Select quantity (1–100).', 'Toggle uppercase, hyphens, or JSON/CSV wrapping.', 'Click Generate and copy or download.'],
+    examples: [{ title: 'Standard UUID v4', input: 'Count: 1, Lowercase, Hyphens', output: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' }],
+    overviewHeading: 'Cryptographically Secure UUID v4 Generation',
+    overviewParagraphs: ['Uses the browser CSPRNG (`crypto.randomUUID()` with `crypto.getRandomValues()` fallback) to deliver 122 bits of genuine entropy.'],
+    specs: [{ feature: 'Standard', details: 'RFC 4122 / RFC 9562 v4' }, { feature: 'Entropy', details: 'CSPRNG (122 random bits)' }],
+    faqs: [{ question: 'Are GUIDs the same as UUIDs?', answer: 'Yes, GUID is Microsoft’s term for the same 128-bit identifier format.' }],
+    relatedTools: ['hash-generator', 'timestamp-converter', 'lorem-ipsum-generator'],
   },
   {
     slug: 'regex-tester',
     name: 'Regex Tester',
     shortTitle: 'Regex Tester',
-    category: 'testing-tools',
-    categoryLabel: 'TESTING',
-    description:
-      'Test regular expressions live with inline highlighted matches, capture groups, flags, and syntax error explanations.',
+    category: 'code-validators',
+    categories: ['code-validators', 'javascript-tools', 'programming-tools', 'text-utilities'],
+    categoryLabel: 'REGEX',
+    description: 'Test regular expressions live with highlighted matches, capture groups, flags, and syntax error explanations.',
     seoTitle: 'Regex Tester Online – Live Regular Expression Debugger | RajDevBox',
-    seoDescription:
-      'Test JavaScript regular expressions online with live match highlighting, capture group inspection, flag toggles, and syntax error explanations.',
+    seoDescription: 'Test ECMAScript regular expressions with live match highlighting, capture group inspection, and flags.',
     iconName: 'Regex',
-    featured: false,
+    languages: ['Regular Expressions', 'JavaScript', 'TypeScript', 'Python'],
+    toolType: 'tester',
+    inputFormat: 'Pattern + Test Text',
+    outputFormat: 'Matches & Groups',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-08',
     popular: true,
-    latest: true,
-    keywords: ['regex tester', 'regular expression', 'regex debugger', 'regex match', 'js regex'],
-    howToUse: [
-      'Type your regular expression pattern without surrounding slashes in the Pattern input.',
-      'Toggle regex flags such as g (global), i (case-insensitive), m (multiline), s (dotAll), or u (Unicode).',
-      'Enter or paste sample text in the Test String editor to see matches highlighted live.',
-      'Inspect the Matches Table for exact match index, matched text, and numbered/named capture groups.',
-    ],
-    examples: [
-      {
-        title: 'Extracting Semantic Versions',
-        input: 'Pattern: v(\\d+)\\.(\\d+)\\.(\\d+) | Flags: g | Text: Released v2.4.1 and patched v2.4.2',
-        output: '2 matches: "v2.4.1" (Groups: 2, 4, 1) and "v2.4.2" (Groups: 2, 4, 2)',
-      },
-    ],
-    overviewHeading: 'Interactive Regular Expression Debugging in Real Time',
-    overviewParagraphs: [
-      'Regular expressions are indispensable for form validation, log parsing, and text refactoring—but a misplaced quantifier or unescaped parenthesis can cause silent mismatches or runtime SyntaxErrors.',
-      'The RajDevBox Regex Tester evaluates your pattern directly against the browser’s ECMAScript RegExp engine, highlights every matched substring safely without HTML injection, prevents zero-length infinite loops, and explains syntax errors clearly.',
-    ],
-    specs: [
-      { feature: 'Engine', details: 'Native ECMAScript RegExp Engine' },
-      { feature: 'Supported Flags', details: 'g (Global), i (Ignore Case), m (Multiline), s (DotAll), u (Unicode)' },
-      { feature: 'Inspection', details: 'Inline highlights, match count, character index, and capture groups' },
-      { feature: 'Safety Guard', details: 'Zero-length match loop protection built-in' },
-    ],
-    faqs: [
-      {
-        question: 'Why does my regex only highlight the first match?',
-        answer:
-          'Enable the "g" (global) flag toggle to find every occurrence across the test string instead of stopping after the first match.',
-      },
-      {
-        question: 'Does this tester support named capture groups?',
-        answer:
-          'Yes. ECMAScript named capture groups like (?<year>\\d{4}) are displayed directly in the match details table.',
-      },
-    ],
-    relatedTools: ['json-validator', 'url-decoder', 'javascript-formatter'],
-    relatedArticles: [
-      'regular-expressions-explained',
-      'regex-testing-guide-for-beginners',
-      'developer-productivity-tips-and-tools',
-    ],
+    keywords: ['regex tester', 'regular expression', 'regex match', 'capture groups'],
+    howToUse: ['Enter a regex pattern without slashes.', 'Toggle flags (g, i, m, s, u).', 'Inspect highlighted matches and capture groups live.'],
+    examples: [{ title: 'Semver Match', input: 'v(\\d+)\\.(\\d+)\\.(\\d+)', output: 'Matches v2.4.1 → Groups: 2, 4, 1' }],
+    overviewHeading: 'Live Regex Debugging Without HTML Injection',
+    overviewParagraphs: ['Evaluates patterns safely via React text nodes with zero-length infinite-loop guards built in.'],
+    specs: [{ feature: 'Flags', details: 'g, i, m, s, u' }, { feature: 'Safety', details: 'Zero-length match loop guard' }],
+    faqs: [{ question: 'Does it support named groups?', answer: 'Yes, ECMAScript named capture groups appear directly in the match table.' }],
+    relatedTools: ['text-diff-checker', 'json-validator', 'javascript-formatter'],
   },
   {
     slug: 'timestamp-converter',
     name: 'Timestamp Converter',
     shortTitle: 'Timestamp Converter',
     category: 'developer-utilities',
+    categories: ['developer-utilities', 'data-conversion'],
     categoryLabel: 'UTILITY',
-    description:
-      'Convert Unix timestamps (seconds or milliseconds) to UTC and local dates, or convert any date back to epoch time.',
-    seoTitle: 'Unix Timestamp Converter Online – Epoch to UTC & Local Date | RajDevBox',
-    seoDescription:
-      'Convert Unix epoch timestamps in seconds or milliseconds to human-readable UTC and local dates, or convert dates to Unix timestamps instantly.',
+    description: 'Convert Unix epoch timestamps (seconds/ms) to UTC and local dates, or convert any date back to epoch time.',
+    seoTitle: 'Unix Timestamp Converter – Epoch to UTC & Local Date | RajDevBox',
+    seoDescription: 'Convert Unix timestamps in seconds or milliseconds to UTC ISO-8601 and local dates instantaneously.',
     iconName: 'Clock',
-    featured: false,
-    popular: false,
-    latest: true,
-    keywords: ['timestamp converter', 'unix timestamp', 'epoch converter', 'milliseconds to date', 'utc'],
-    howToUse: [
-      'View the live ticking current Unix epoch clock at the top or click Pause / Use Current Time.',
-      'Enter a Unix timestamp in seconds (10 digits) or milliseconds (13 digits) to see UTC ISO-8601, local time, and relative time.',
-      'Use the Date to Timestamp converter to pick any calendar date and time and get both seconds and milliseconds.',
-      'Copy any converted timestamp or ISO string with one click.',
-    ],
-    examples: [
-      {
-        title: 'Epoch Seconds to UTC ISO-8601',
-        input: '1735689600 (seconds)',
-        output: 'UTC: 2025-01-01T00:00:00.000Z',
-      },
-    ],
-    overviewHeading: 'Unix Epoch Time in Seconds vs. Milliseconds',
-    overviewParagraphs: [
-      'Unix timestamps measure the number of seconds (or milliseconds in JavaScript/Java) elapsed since the Unix Epoch: January 1, 1970 at 00:00:00 UTC. Storing epoch integers avoids timezone ambiguity in databases, JWT exp claims, and distributed logs.',
-      'RajDevBox automatically detects whether a numeric timestamp is in seconds or milliseconds (with manual override), displays UTC alongside your browser’s local timezone, and supports bidirectional date-to-epoch conversion.',
-    ],
-    specs: [
-      { feature: 'Units Supported', details: 'Seconds (10-digit), Milliseconds (13-digit), Auto-detect' },
-      { feature: 'Outputs', details: 'UTC ISO-8601, RFC 2822, Local Timezone String, Relative Time' },
-      { feature: 'Bidirectional', details: 'Unix → Date and Date/Time → Unix Seconds & Milliseconds' },
-      { feature: 'Live Clock', details: 'Real-time epoch counter with Pause/Resume control' },
-    ],
-    faqs: [
-      {
-        question: 'How do I tell if a timestamp is in seconds or milliseconds?',
-        answer:
-          'Modern Unix timestamps in seconds are 10 digits long (e.g., 1735689600), whereas JavaScript timestamps in milliseconds are 13 digits long (e.g., 1735689600000).',
-      },
-      {
-        question: 'Are Unix timestamps affected by timezones?',
-        answer:
-          'No. A Unix timestamp always represents a single universal instant relative to UTC. Timezone offsets only change how that instant is formatted for human reading.',
-      },
-    ],
-    relatedTools: ['uuid-generator', 'json-formatter', 'hash-generator'],
-    relatedArticles: [
-      'unix-timestamp-explained',
-      'how-to-convert-unix-timestamps',
-      'essential-tools-for-web-developers',
-    ],
+    languages: ['JavaScript', 'Python', 'SQL', 'Other'],
+    toolType: 'converter',
+    inputFormat: 'Unix Epoch / Date',
+    outputFormat: 'UTC / Local / Epoch',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-09',
+    keywords: ['timestamp converter', 'unix epoch', 'epoch to date', 'milliseconds to date'],
+    howToUse: ['View the live epoch clock or pause it.', 'Enter a 10-digit (sec) or 13-digit (ms) timestamp.', 'Or pick a calendar date to generate Unix seconds and milliseconds.'],
+    examples: [{ title: 'Seconds to UTC', input: '1735689600', output: '2025-01-01T00:00:00.000Z' }],
+    overviewHeading: 'Effortless Epoch & Timezone Conversion',
+    overviewParagraphs: ['Auto-detects seconds vs milliseconds and shows UTC ISO-8601, RFC 2822, local browser timezone, and relative time together.'],
+    specs: [{ feature: 'Precision', details: 'Seconds & Milliseconds' }, { feature: 'Direction', details: 'Bidirectional conversion' }],
+    faqs: [{ question: 'Are Unix timestamps timezone-dependent?', answer: 'No, they always measure elapsed time since 1970-01-01T00:00:00Z.' }],
+    relatedTools: ['jwt-decoder', 'uuid-generator', 'hash-generator'],
   },
   {
     slug: 'hash-generator',
     name: 'Hash Generator',
     shortTitle: 'Hash Generator',
     category: 'developer-utilities',
-    categoryLabel: 'UTILITY',
-    description:
-      'Generate cryptographic SHA-256, SHA-384, and SHA-512 hashes locally using the native Web Crypto API.',
-    seoTitle: 'SHA-256, SHA-384 & SHA-512 Hash Generator Online | RajDevBox',
-    seoDescription:
-      'Compute cryptographic SHA-256, SHA-384, and SHA-512 message digests locally in your browser using the native Web Crypto API. Fast and 100% private.',
+    categories: ['developer-utilities', 'programming-tools'],
+    categoryLabel: 'SECURITY',
+    description: 'Compute cryptographic SHA-256, SHA-384, and SHA-512 digests locally using the native Web Crypto API.',
+    seoTitle: 'SHA-256, SHA-384 & SHA-512 Hash Generator | RajDevBox',
+    seoDescription: 'Generate cryptographic SHA-256, SHA-384, and SHA-512 hashes offline in your browser via Web Crypto.',
     iconName: 'ShieldCheck',
-    featured: false,
+    languages: ['Text', 'JavaScript', 'Python', 'Other'],
+    toolType: 'generator',
+    inputFormat: 'Text String',
+    outputFormat: 'Hex Digest (SHA-2)',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-10',
     popular: true,
-    latest: true,
-    keywords: ['hash generator', 'sha-256', 'sha-384', 'sha-512', 'web crypto', 'checksum'],
-    howToUse: [
-      'Type or paste any text string into the input box.',
-      'Select an algorithm focus or view SHA-256, SHA-384, and SHA-512 digests generated simultaneously via Web Crypto.',
-      'Toggle lowercase or uppercase hexadecimal output format as needed.',
-      'Copy any digest with one click or download all generated hashes as a summary text file.',
-    ],
-    examples: [
-      {
-        title: 'SHA-256 Digest of Plain Text',
-        input: 'RajDevBox',
-        output: 'Computed deterministically into a 64-character (256-bit) hexadecimal string.',
-        note: 'Changing even a single letter completely alters the resulting hash (avalanche effect).',
-      },
-    ],
-    overviewHeading: 'Cryptographic Hashing Is Strictly One-Way',
-    overviewParagraphs: [
-      'Cryptographic hash functions such as SHA-256, SHA-384, and SHA-512 transform an input of arbitrary length into a fixed-size hexadecimal fingerprint. Unlike Base64 encoding or AES encryption, cryptographic hashing is a strictly one-way mathematical operation: you cannot reverse or "decrypt" a SHA digest back into its original text.',
-      'RajDevBox uses the browser’s hardware-accelerated Web Crypto API (crypto.subtle.digest) to compute authentic digests without sending your input across the internet.',
-    ],
-    specs: [
-      { feature: 'Algorithms', details: 'SHA-256 (64 hex chars), SHA-384 (96 hex chars), SHA-512 (128 hex chars)' },
-      { feature: 'Engine', details: 'Native Browser Web Crypto API (SubtleCrypto)' },
-      { feature: 'Directionality', details: 'Strictly One-Way (Cannot be decrypted or reversed)' },
-      { feature: 'Use Cases', details: 'Integrity checksums, content addressing, deduplication, API signatures' },
-    ],
-    faqs: [
-      {
-        question: 'Can a SHA-256 or SHA-512 hash be reversed back to the original text?',
-        answer:
-          'No. Cryptographic hash functions are designed to be one-way (pre-image resistant). You can verify an input by hashing it again and comparing digests, but you cannot decrypt a hash.',
-      },
-      {
-        question: 'Why does RajDevBox use SHA-256, SHA-384, and SHA-512 instead of MD5?',
-        answer:
-          'MD5 and SHA-1 are cryptographically broken with known collision attacks. The Web Crypto API standardizes on the modern SHA-2 family (SHA-256, SHA-384, SHA-512).',
-      },
-    ],
-    relatedTools: ['base64-encoder', 'uuid-generator', 'timestamp-converter'],
-    relatedArticles: [
-      'sha-256-hashing-explained',
-      'sha-256-vs-sha-512',
-      'base64-encoding-vs-encryption',
-    ],
+    keywords: ['hash generator', 'sha-256', 'sha-384', 'sha-512', 'checksum'],
+    howToUse: ['Type or paste text.', 'Copy SHA-256, SHA-384, or SHA-512 digests live.', 'Switch between lowercase and uppercase hex output.'],
+    examples: [{ title: 'SHA-256 Digest', input: 'RajDevBox', output: '64-character deterministic hex string' }],
+    overviewHeading: 'One-Way SHA-2 Hashing via SubtleCrypto',
+    overviewParagraphs: ['Uses hardware-accelerated browser Web Crypto instead of obsolete MD5 or SHA-1 algorithms. Strictly one-way and zero uploads.'],
+    specs: [{ feature: 'Algorithms', details: 'SHA-256, SHA-384, SHA-512' }, { feature: 'Engine', details: 'window.crypto.subtle.digest' }],
+    faqs: [{ question: 'Can a SHA-256 hash be reversed?', answer: 'No. Cryptographic hashes are strictly one-way.' }],
+    relatedTools: ['base64-encoder', 'uuid-generator', 'jwt-decoder'],
   },
   {
     slug: 'color-code-converter',
     name: 'Color Code Converter',
-    shortTitle: 'Color Code Converter',
-    category: 'color-design-utilities',
-    categoryLabel: 'COLOR',
-    description:
-      'Convert between HEX, RGB, and HSL color codes with live preview swatches, WCAG contrast ratios, and copy buttons.',
+    shortTitle: 'Color Converter',
+    category: 'css-tools',
+    categories: ['css-tools', 'developer-utilities', 'data-conversion'],
+    categoryLabel: 'CSS',
+    description: 'Convert between HEX, RGB, and HSL color models with live swatches and WCAG 2.1 contrast ratio badges.',
     seoTitle: 'Color Code Converter Online – HEX, RGB & HSL | RajDevBox',
-    seoDescription:
-      'Convert HEX to RGB, RGB to HEX, and HEX to HSL instantly with live preview swatches, WCAG contrast ratios, and one-click CSS copy.',
+    seoDescription: 'Convert HEX, RGB, and HSL colors instantaneously with WCAG AA/AAA contrast ratios and CSS snippets.',
     iconName: 'Palette',
-    featured: false,
-    popular: false,
+    languages: ['CSS', 'HTML'],
+    toolType: 'converter',
+    inputFormat: 'HEX / RGB / HSL',
+    outputFormat: 'Synced Color Models',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-10-11',
+    keywords: ['color converter', 'hex to rgb', 'rgb to hsl', 'wcag contrast'],
+    howToUse: ['Pick a color or enter HEX, RGB, or HSL.', 'All other formats sync immediately.', 'Review live WCAG contrast scores on white and dark text.'],
+    examples: [{ title: 'Developer Blue', input: '#2563EB', output: 'rgb(37, 99, 235) | hsl(221, 83%, 53%)' }],
+    overviewHeading: 'Accessible Color Conversion for UI Engineers',
+    overviewParagraphs: ['Eliminates manual rounding drift while verifying WCAG 2.1 readability ratios against light and midnight surfaces.'],
+    specs: [{ feature: 'Formats', details: 'HEX, RGB, RGBA, HSL, HSLA, CSS Variables' }, { feature: 'Accessibility', details: 'WCAG 2.1 contrast ratios' }],
+    faqs: [{ question: 'What is the AA contrast threshold?', answer: '4.5:1 for normal body text and 3:1 for large headings.' }],
+    relatedTools: ['css-formatter', 'css-minifier', 'html-formatter'],
+  },
+
+  // ======================== 11 NEW INTERNATIONAL UPGRADE TOOLS ========================
+  {
+    slug: 'xml-formatter',
+    name: 'XML Formatter',
+    shortTitle: 'XML Formatter',
+    category: 'code-formatters',
+    categories: ['code-formatters', 'code-validators', 'programming-tools'],
+    categoryLabel: 'XML',
+    description: 'Format, indent, validate, and minify XML documents, sitemaps, SOAP envelopes, and SVG markup in-browser.',
+    seoTitle: 'XML Formatter & Validator Online – Pretty Print XML | RajDevBox',
+    seoDescription: 'Beautify, indent, validate, and minify XML files and sitemaps locally in your browser using DOMParser.',
+    iconName: 'FileCode2',
+    languages: ['XML', 'HTML'],
+    toolType: 'formatter',
+    inputFormat: 'Raw / Minified XML',
+    outputFormat: 'Formatted / Minified XML',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    featured: true,
     latest: true,
-    keywords: ['color converter', 'hex to rgb', 'rgb to hex', 'hex to hsl', 'css color tool'],
+    keywords: ['xml formatter', 'xml beautifier', 'xml validator', 'pretty print xml', 'sitemap xml'],
     howToUse: [
-      'Pick a color with the interactive swatch picker or enter a value in the HEX, RGB, or HSL input fields.',
-      'All other color models update live in sync—including RGBA, HSLA, and CSS custom property snippets.',
-      'Check the live WCAG contrast ratio badges against white and dark text for accessible UI design.',
-      'Click Copy beside any color format to paste directly into your CSS or Tailwind config.',
+      'Paste raw XML, RSS, SOAP, or sitemap markup into the input editor.',
+      'Select indentation (2 spaces, 4 spaces, or tabs).',
+      'Click Format XML to validate and pretty-print, or Minify XML to strip whitespace and comments.',
+      'Copy the clean XML or download it as an .xml file.',
     ],
     examples: [
       {
-        title: 'RajDevBox Primary Purple',
-        input: '#7C3AED',
-        output: 'RGB: rgb(124, 58, 237) | HSL: hsl(262, 83%, 58%)',
+        title: 'Sitemap URL Entry',
+        input: '<urlset><url><loc>https://rajdevbox.online/</loc></url></urlset>',
+        output: '<urlset>\n  <url>\n    <loc>https://rajdevbox.online/</loc>\n  </url>\n</urlset>',
       },
     ],
-    overviewHeading: 'Seamless HEX, RGB, and HSL Conversion for Frontend Engineers',
+    overviewHeading: 'Accurate XML Parsing & Formatting via DOMParser',
     overviewParagraphs: [
-      'Design systems often store brand tokens in HEX, manipulate dynamic transparency with RGBA, and generate hover/active shades intuitively using HSL lightness channels. Converting values accurately by hand wastes time and introduces rounding drift.',
-      'The RajDevBox Color Code Converter synchronizes HEX (3-digit and 6-digit), RGB (0–255 channels), and HSL (Hue 0–360°, Saturation 0–100%, Lightness 0–100%) in real time while calculating WCAG 2.1 luminance contrast ratios against light and dark text.',
+      'Broken closing tags or unescaped ampersands break sitemaps, feeds, and enterprise SOAP APIs immediately. RajDevBox parses your XML with the native browser DOMParser to verify well-formedness before indenting.',
     ],
     specs: [
-      { feature: 'Supported Formats', details: 'HEX (#RRGGBB / #RGB), RGB, RGBA, HSL, HSLA, CSS Variables' },
-      { feature: 'Accessibility Check', details: 'Live WCAG 2.1 AA / AAA contrast ratios on light & dark text' },
-      { feature: 'Color Picker', details: 'Native visual color wheel + curated developer presets' },
-      { feature: 'Copy Output', details: 'One-click copy per format' },
+      { feature: 'Parser', details: 'Native Browser DOMParser (application/xml)' },
+      { feature: 'Modes', details: 'Pretty Format & Compact Minify' },
+      { feature: 'Export', details: 'Clipboard copy & .xml download' },
     ],
     faqs: [
+      { question: 'Does it validate XML syntax automatically?', answer: 'Yes, malformed tags or unclosed elements display the exact parser error before formatting.' },
+    ],
+    relatedTools: ['json-formatter', 'html-formatter', 'html-entity-encoder-decoder'],
+  },
+  {
+    slug: 'sql-formatter',
+    name: 'SQL Formatter',
+    shortTitle: 'SQL Formatter',
+    category: 'code-formatters',
+    categories: ['code-formatters', 'programming-tools'],
+    categoryLabel: 'SQL',
+    description: 'Beautify SQL queries with structured clause breaks, aligned SELECT columns, and optional keyword uppercasing.',
+    seoTitle: 'SQL Formatter Online – Beautify & Indent SQL Queries | RajDevBox',
+    seoDescription: 'Format messy SQL queries cleanly in your browser with clause indentation and keyword uppercasing.',
+    iconName: 'Database',
+    languages: ['SQL'],
+    toolType: 'formatter',
+    inputFormat: 'Raw SQL Query',
+    outputFormat: 'Formatted SQL',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    featured: true,
+    latest: true,
+    popular: true,
+    keywords: ['sql formatter', 'sql beautifier', 'format sql', 'pretty print sql', 'postgres', 'mysql'],
+    howToUse: [
+      'Paste any single-line or messy SQL query.',
+      'Toggle uppercase SQL keywords and choose 2 or 4 space indentation.',
+      'Click Format SQL and copy or download the readable query.',
+    ],
+    examples: [
       {
-        question: 'What is the difference between HEX, RGB, and HSL?',
-        answer:
-          'HEX and RGB both represent red, green, and blue intensity (HEX uses base-16; RGB uses 0–255 decimals). HSL represents Hue, Saturation, and Lightness, making it much easier to tweak brightness for hover states.',
-      },
-      {
-        question: 'How is WCAG contrast ratio calculated?',
-        answer:
-          'WCAG 2.1 computes relative luminance from linearized sRGB channels and compares (L1 + 0.05) / (L2 + 0.05). A ratio of 4.5:1 or higher meets AA contrast for normal body text.',
+        title: 'Readable SELECT Query',
+        input: 'select id, email, created_at from users where active = true order by created_at desc limit 20;',
+        output: 'SELECT\n  id,\n  email,\n  created_at\nFROM users\nWHERE active = true\nORDER BY created_at DESC\nLIMIT 20;',
       },
     ],
-    relatedTools: ['css-formatter', 'css-minifier', 'html-formatter'],
-    relatedArticles: [
-      'hex-rgb-and-hsl-explained',
-      'how-to-convert-hex-to-rgb',
-      'frontend-development-utilities',
+    overviewHeading: 'Clean SQL Formatting for Postgres, MySQL & SQLite',
+    overviewParagraphs: [
+      'Protects quoted string literals and comments while neatly indenting SELECT projections, JOIN clauses, WHERE predicates, GROUP BY, ORDER BY, and LIMIT blocks.',
     ],
+    specs: [
+      { feature: 'Dialects', details: 'ANSI SQL, PostgreSQL, MySQL, SQLite' },
+      { feature: 'Safety', details: 'Preserves string literals & inline comments' },
+    ],
+    faqs: [
+      { question: 'Does it modify string values inside quotes?', answer: 'No. Single- and double-quoted literals are tokenized and restored verbatim.' },
+    ],
+    relatedTools: ['json-formatter', 'csv-to-json-converter', 'text-diff-checker'],
+  },
+  {
+    slug: 'json-minifier',
+    name: 'JSON Minifier',
+    shortTitle: 'JSON Minifier',
+    category: 'code-minifiers',
+    categories: ['code-minifiers', 'json-tools'],
+    categoryLabel: 'JSON',
+    description: 'Compact pretty-printed JSON into minimal single-line payloads with optional key sorting and byte-savings stats.',
+    seoTitle: 'JSON Minifier Online – Compact & Compress JSON | RajDevBox',
+    seoDescription: 'Minify JSON payloads to single-line output with instant byte savings and validation.',
+    iconName: 'Shrink',
+    languages: ['JSON', 'JavaScript'],
+    toolType: 'minifier',
+    inputFormat: 'Pretty / Formatted JSON',
+    outputFormat: 'Compact JSON',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    latest: true,
+    keywords: ['json minifier', 'compact json', 'compress json', 'strip whitespace json'],
+    howToUse: ['Paste indented JSON.', 'Optionally enable alphabetical key sorting.', 'Click Minify JSON and inspect bytes saved.'],
+    examples: [{ title: 'Compact Object', input: '{\n  "id": 1,\n  "ok": true\n}', output: '{"id":1,"ok":true}' }],
+    overviewHeading: 'Smaller JSON for APIs & Environment Variables',
+    overviewParagraphs: ['Strips insignificant whitespace outside string values while validating syntax so compact JSON is guaranteed valid for .env values, headers, and API bodies.'],
+    specs: [{ feature: 'Engine', details: 'Native JSON.parse + JSON.stringify' }, { feature: 'Metrics', details: 'Original vs minified bytes & % saved' }],
+    faqs: [{ question: 'Will spaces inside string values be removed?', answer: 'No, only structural whitespace outside quoted strings is stripped.' }],
+    relatedTools: ['json-formatter', 'json-validator', 'code-minifier'],
+  },
+  {
+    slug: 'html-entity-encoder-decoder',
+    name: 'HTML Entity Encoder / Decoder',
+    shortTitle: 'HTML Entity Tool',
+    category: 'encoding-decoding',
+    categories: ['encoding-decoding', 'html-tools', 'text-utilities'],
+    categoryLabel: 'HTML',
+    description: 'Encode reserved HTML characters or non-ASCII symbols into entities, and decode named or numeric entities cleanly.',
+    seoTitle: 'HTML Entity Encoder & Decoder Online | RajDevBox',
+    seoDescription: 'Escape and unescape HTML entities (&lt;, &gt;, &amp;, numeric codes) safely inside your browser.',
+    iconName: 'Code',
+    languages: ['HTML', 'Text', 'JavaScript'],
+    toolType: 'encoder-decoder',
+    inputFormat: 'HTML / Entities',
+    outputFormat: 'Escaped / Unescaped Text',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    latest: true,
+    keywords: ['html entity encoder', 'html entity decoder', 'escape html', 'unescape html'],
+    howToUse: [
+      'Choose Encode or Decode mode.',
+      'In Encode mode, pick Basic (< > & " \') or All Non-ASCII symbols.',
+      'Copy or download the escaped or decoded result.',
+    ],
+    examples: [{ title: 'Escape Script Tag', input: '<script>alert("hi")</script>', output: '&lt;script&gt;alert(&quot;hi&quot;)&lt;/script&gt;' }],
+    overviewHeading: 'Safe HTML Escaping Without XSS Risks',
+    overviewParagraphs: ['Decodes named, decimal (`&#39;`), and hexadecimal (`&#x27;`) entities using pure lookup tables—never insecure `innerHTML` parsing.'],
+    specs: [{ feature: 'Modes', details: 'Basic reserved chars, all non-ASCII, full decode' }, { feature: 'Security', details: 'Zero innerHTML usage' }],
+    faqs: [{ question: 'Does it support hex numeric entities like &#x20AC;?', answer: 'Yes, named, decimal, and hex entities are decoded accurately.' }],
+    relatedTools: ['html-formatter', 'url-encoder', 'base64-encoder'],
+  },
+  {
+    slug: 'jwt-decoder',
+    name: 'JWT Decoder',
+    shortTitle: 'JWT Decoder',
+    category: 'encoding-decoding',
+    categories: ['encoding-decoding', 'developer-utilities', 'javascript-tools', 'code-validators'],
+    categoryLabel: 'SECURITY',
+    description: 'Decode JSON Web Token headers, payloads, and expiration claims locally with zero network transmission.',
+    seoTitle: 'JWT Decoder Online – Inspect Token Header & Payload Safely | RajDevBox',
+    seoDescription: 'Decode JWT headers, payloads, and exp/iat/nbf timestamps 100% client-side with zero server uploads.',
+    iconName: 'KeyRound',
+    languages: ['JSON', 'JavaScript', 'TypeScript', 'Other'],
+    toolType: 'encoder-decoder',
+    inputFormat: 'JWT Token (Bearer optional)',
+    outputFormat: 'Header, Payload & Claims',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    featured: true,
+    latest: true,
+    popular: true,
+    keywords: ['jwt decoder', 'decode jwt', 'json web token', 'jwt exp checker', 'jwt debugger'],
+    howToUse: [
+      'Paste a JWT token (with or without the "Bearer " prefix).',
+      'Inspect formatted Header JSON, Payload JSON, and Signature segment.',
+      'Check live status of `exp`, `iat`, and `nbf` timestamps in ISO UTC format.',
+    ],
+    examples: [
+      {
+        title: 'Header Inspection',
+        input: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+        output: '{\n  "alg": "HS256",\n  "typ": "JWT"\n}',
+        note: 'Decoding reads Base64URL claims only and does NOT cryptographically verify the signature.',
+      },
+    ],
+    overviewHeading: 'Inspect Sensitive JWTs Without Sending Them Anywhere',
+    overviewParagraphs: [
+      'Never paste real session or API tokens into server-backed decoders. RajDevBox decodes Base64URL segments strictly in browser memory and clearly notes that signature verification requires your server secret or public key.',
+    ],
+    specs: [
+      { feature: 'Privacy', details: '100% Local Memory (Zero Network Calls)' },
+      { feature: 'Claims', details: 'Automatic exp, iat, nbf ISO-8601 & expiry status' },
+      { feature: 'Note', details: 'Does not verify cryptographic signatures' },
+    ],
+    faqs: [
+      { question: 'Does decoding verify that a JWT is authentic?', answer: 'No. Decoding only reads the Base64URL header and payload. Always verify signatures on your backend server.' },
+    ],
+    relatedTools: ['base64-decoder', 'timestamp-converter', 'json-formatter'],
+  },
+  {
+    slug: 'text-diff-checker',
+    name: 'Text Diff Checker',
+    shortTitle: 'Diff Checker',
+    category: 'text-utilities',
+    categories: ['text-utilities', 'programming-tools'],
+    categoryLabel: 'TEXT',
+    description: 'Compare two snippets of text or code line-by-line with added, removed, and unchanged highlights.',
+    seoTitle: 'Text Diff Checker Online – Compare Code & Text | RajDevBox',
+    seoDescription: 'Compare two text or code snippets side-by-side with LCS line diff highlighting, ignore whitespace, and ignore case options.',
+    iconName: 'GitCompare',
+    languages: ['Text', 'JavaScript', 'TypeScript', 'JSON', 'HTML', 'CSS', 'SQL', 'XML', 'Python'],
+    toolType: 'tester',
+    inputFormat: 'Original + Modified Text',
+    outputFormat: 'Line-by-Line Diff',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    latest: true,
+    popular: true,
+    keywords: ['text diff checker', 'compare text', 'code diff', 'diff tool online'],
+    howToUse: ['Paste original text on the left and modified text on the right.', 'Toggle Ignore Whitespace or Ignore Case as needed.', 'Review added (+), removed (-), and unchanged lines with counts.'],
+    examples: [{ title: 'Config Diff', input: 'port=3000 vs port=8080', output: '- port=3000\n+ port=8080' }],
+    overviewHeading: 'Clean LCS Line Diffing in Your Browser',
+    overviewParagraphs: ['Uses a longest common subsequence (LCS) algorithm to highlight genuine insertions and deletions cleanly for JSON configs, logs, Markdown, and source code.'],
+    specs: [{ feature: 'Algorithm', details: 'LCS Line Diff' }, { feature: 'Options', details: 'Ignore whitespace, ignore case, swap inputs' }],
+    faqs: [{ question: 'Can I compare code files safely?', answer: 'Yes, comparisons run purely in your browser tab.' }],
+    relatedTools: ['json-formatter', 'word-character-counter', 'regex-tester'],
+  },
+  {
+    slug: 'csv-to-json-converter',
+    name: 'CSV to JSON Converter',
+    shortTitle: 'CSV to JSON',
+    category: 'data-conversion',
+    categories: ['data-conversion', 'json-tools'],
+    categoryLabel: 'CONVERTER',
+    description: 'Convert CSV or TSV spreadsheets into structured JSON arrays with header mapping and automatic type inference.',
+    seoTitle: 'CSV to JSON Converter Online – RFC 4180 Parser | RajDevBox',
+    seoDescription: 'Convert CSV/TSV files to JSON arrays locally with quoted-field handling, delimiter selection, and type parsing.',
+    iconName: 'FileSpreadsheet',
+    languages: ['JSON', 'Text', 'Other'],
+    toolType: 'converter',
+    inputFormat: 'CSV / TSV',
+    outputFormat: 'JSON Array',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    latest: true,
+    keywords: ['csv to json', 'tsv to json', 'convert csv', 'csv parser'],
+    howToUse: ['Paste CSV/TSV content.', 'Select delimiter (comma, semicolon, tab, pipe), header toggle, and type parsing.', 'Copy or download the resulting JSON file.'],
+    examples: [{ title: 'User Rows', input: 'id,name,active\n1,Aarav,true', output: '[\n  {\n    "id": 1,\n    "name": "Aarav",\n    "active": true\n  }\n]' }],
+    overviewHeading: 'RFC 4180 Aware CSV Parsing',
+    overviewParagraphs: ['Handles quoted fields containing commas, escaped double quotes (`""`), and CRLF/LF line endings properly without splitting inside quotes.'],
+    specs: [{ feature: 'Delimiters', details: 'Comma, Semicolon, Tab, Pipe' }, { feature: 'Inference', details: 'Optional numbers, booleans, null' }],
+    faqs: [{ question: 'Does it support European semicolon CSV files?', answer: 'Yes, switch the delimiter selector to Semicolon (;).' }],
+    relatedTools: ['json-to-csv-converter', 'json-formatter', 'json-validator'],
+  },
+  {
+    slug: 'json-to-csv-converter',
+    name: 'JSON to CSV Converter',
+    shortTitle: 'JSON to CSV',
+    category: 'data-conversion',
+    categories: ['data-conversion', 'json-tools'],
+    categoryLabel: 'CONVERTER',
+    description: 'Convert JSON arrays of objects into spreadsheet-ready CSV or TSV with proper quoting and union headers.',
+    seoTitle: 'JSON to CSV Converter Online – Export JSON to Spreadsheet | RajDevBox',
+    seoDescription: 'Convert JSON arrays into properly escaped CSV or TSV files locally with header discovery.',
+    iconName: 'Table2',
+    languages: ['JSON', 'Text', 'Other'],
+    toolType: 'converter',
+    inputFormat: 'JSON Array / Object',
+    outputFormat: 'CSV / TSV',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    latest: true,
+    keywords: ['json to csv', 'export json csv', 'json converter', 'json to tsv'],
+    howToUse: ['Paste a JSON array of objects (or a single object).', 'Select delimiter and header row option.', 'Copy CSV output or download as .csv.'],
+    examples: [{ title: 'Array to Table', input: '[{"id":1,"city":"Tokyo"},{"id":2,"city":"London"}]', output: 'id,city\n1,Tokyo\n2,London' }],
+    overviewHeading: 'Handles Sparse Objects & Nested Values Cleanly',
+    overviewParagraphs: ['Discovers the full union of keys across every object row, serializes nested objects safely, and escapes commas, quotes, and newlines per RFC 4180.'],
+    specs: [{ feature: 'Delimiters', details: 'Comma, Semicolon, Tab, Pipe' }, { feature: 'Export', details: 'Clipboard copy & .csv download' }],
+    faqs: [{ question: 'What if different objects have slightly different keys?', answer: 'Headers are built from the union of all keys across rows, leaving missing cells blank.' }],
+    relatedTools: ['csv-to-json-converter', 'json-formatter', 'json-minifier'],
+  },
+  {
+    slug: 'word-character-counter',
+    name: 'Word & Character Counter',
+    shortTitle: 'Word Counter',
+    category: 'text-utilities',
+    categories: ['text-utilities', 'developer-utilities'],
+    categoryLabel: 'TEXT',
+    description: 'Count words, characters (with/without spaces), lines, sentences, paragraphs, UTF-8 bytes, and reading time.',
+    seoTitle: 'Word & Character Counter Online – UTF-8 Byte Counter | RajDevBox',
+    seoDescription: 'Count words, characters, lines, sentences, paragraphs, and exact UTF-8 byte lengths live in your browser.',
+    iconName: 'AlignLeft',
+    languages: ['Text'],
+    toolType: 'tester',
+    inputFormat: 'Plain Text / Code',
+    outputFormat: 'Live Text Metrics',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    latest: true,
+    keywords: ['word counter', 'character counter', 'byte counter', 'line counter', 'utf8 length'],
+    howToUse: ['Type or paste any text, prompt, meta description, or snippet.', 'Read live counts for words, characters, UTF-8 bytes, lines, and estimated reading time.'],
+    examples: [{ title: 'UTF-8 Bytes vs Chars', input: 'Hello 🌍', output: '8 UTF-16 code units, 10 UTF-8 bytes' }],
+    overviewHeading: 'Accurate UTF-8 Byte Metrics for Developers',
+    overviewParagraphs: ['Shows exact UTF-8 byte length alongside character counts—critical when validating database column sizes, SMS segments, meta descriptions, and API payload limits.'],
+    specs: [{ feature: 'Metrics', details: 'Chars, chars (no spaces), words, lines, sentences, paragraphs, UTF-8 bytes, read time' }],
+    faqs: [{ question: 'Why can UTF-8 bytes exceed character count?', answer: 'Accented letters, CJK characters, and emoji require 2–4 bytes in UTF-8.' }],
+    relatedTools: ['case-converter', 'text-diff-checker', 'lorem-ipsum-generator'],
+  },
+  {
+    slug: 'case-converter',
+    name: 'Case Converter',
+    shortTitle: 'Case Converter',
+    category: 'text-utilities',
+    categories: ['text-utilities', 'programming-tools'],
+    categoryLabel: 'TEXT',
+    description: 'Convert text and variable names across UPPERCASE, lowercase, Title, camelCase, PascalCase, snake_case, kebab-case, and CONSTANT_CASE.',
+    seoTitle: 'Case Converter Online – camelCase, snake_case, kebab-case | RajDevBox',
+    seoDescription: 'Convert strings and code identifiers between camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, and Title Case.',
+    iconName: 'Type',
+    languages: ['Text', 'JavaScript', 'TypeScript', 'Python', 'CSS'],
+    toolType: 'converter',
+    inputFormat: 'Text / Identifiers',
+    outputFormat: 'Converted Case',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    latest: true,
+    keywords: ['case converter', 'camelcase', 'snake_case', 'kebab-case', 'pascalcase', 'uppercase'],
+    howToUse: ['Enter words, headings, or multiline variable names.', 'Click any case style button to convert instantly.', 'Copy the transformed text with one click.'],
+    examples: [{ title: 'Identifier Conversion', input: 'user profile settings', output: 'camelCase: userProfileSettings | snake_case: user_profile_settings' }],
+    overviewHeading: 'Built for Code Identifiers & Copywriting',
+    overviewParagraphs: ['Handles existing camelCase, PascalCase, underscores, hyphens, and spaces cleanly line-by-line so refactoring API fields and CSS classes takes seconds.'],
+    specs: [{ feature: 'Styles', details: 'UPPER, lower, Title, Sentence, camel, Pascal, snake, kebab, CONSTANT' }],
+    faqs: [{ question: 'Does it preserve multiline lists of variable names?', answer: 'Yes, each line is converted independently.' }],
+    relatedTools: ['word-character-counter', 'text-diff-checker', 'regex-tester'],
+  },
+  {
+    slug: 'lorem-ipsum-generator',
+    name: 'Lorem Ipsum Generator',
+    shortTitle: 'Lorem Ipsum',
+    category: 'text-utilities',
+    categories: ['text-utilities', 'developer-utilities', 'html-tools'],
+    categoryLabel: 'GENERATOR',
+    description: 'Generate clean placeholder paragraphs, sentences, or words instantly for UI mockups, wireframes, and layout tests.',
+    seoTitle: 'Lorem Ipsum Generator Online – Placeholder Text | RajDevBox',
+    seoDescription: 'Generate custom counts of Lorem Ipsum paragraphs, sentences, or words for frontend layouts and prototypes.',
+    iconName: 'Pilcrow',
+    languages: ['Text', 'HTML', 'CSS'],
+    toolType: 'generator',
+    inputFormat: 'Unit & Count',
+    outputFormat: 'Placeholder Copy',
+    countries: 'all',
+    status: 'published',
+    dateAdded: '2026-12-18',
+    latest: true,
+    keywords: ['lorem ipsum', 'placeholder text', 'dummy text generator', 'mockup copy'],
+    howToUse: ['Select Paragraphs, Sentences, or Words.', 'Choose quantity (1–50).', 'Toggle classic "Lorem ipsum..." opening and copy or download.'],
+    examples: [{ title: 'Single Sentence', input: '1 sentence, classic start', output: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.' }],
+    overviewHeading: 'Clean Placeholder Copy Without Distraction',
+    overviewParagraphs: ['Deterministic, fast, and lightweight placeholder text tailored for responsive grid testing, typography checks, and CMS prototyping.'],
+    specs: [{ feature: 'Units', details: 'Paragraphs, Sentences, Words (1–50)' }, { feature: 'Export', details: 'Copy & .txt download' }],
+    faqs: [{ question: 'Can I disable starting with "Lorem ipsum"?', answer: 'Yes, toggle off the classic opening checkbox anytime.' }],
+    relatedTools: ['word-character-counter', 'case-converter', 'uuid-generator'],
   },
 ];
 
+export const PUBLISHED_TOOLS: ToolDefinition[] = TOOLS.filter((t) => t.status === 'published');
+
+export function getPublishedTools(): ToolDefinition[] {
+  return PUBLISHED_TOOLS;
+}
+
 export function getToolBySlug(slug: string): ToolDefinition | undefined {
-  return TOOLS.find((t) => t.slug === slug);
+  return PUBLISHED_TOOLS.find((t) => t.slug === slug);
 }
 
 export function getCategoryBySlug(slug: string): ToolCategory | undefined {
@@ -1222,5 +1238,97 @@ export function getCategoryBySlug(slug: string): ToolCategory | undefined {
 }
 
 export function getToolsByCategory(slug: ToolCategorySlug): ToolDefinition[] {
-  return TOOLS.filter((t) => t.category === slug);
+  return PUBLISHED_TOOLS.filter((t) => t.category === slug || t.categories.includes(slug));
+}
+
+export function getToolsByCountry(countrySlug: CountrySlug | 'all' | null): ToolDefinition[] {
+  if (!countrySlug || countrySlug === 'all') return PUBLISHED_TOOLS;
+  return PUBLISHED_TOOLS.filter((t) => t.countries === 'all' || t.countries.includes(countrySlug));
+}
+
+export type ToolSortOption = 'relevant' | 'recent' | 'alpha';
+
+export interface ToolFilterParams {
+  query?: string;
+  country?: CountrySlug | 'all';
+  category?: ToolCategorySlug | 'all';
+  language?: string | 'all';
+  toolType?: ToolType | 'all';
+  sort?: ToolSortOption;
+}
+
+export function filterTools(params: ToolFilterParams): ToolDefinition[] {
+  const {
+    query = '',
+    country = 'all',
+    category = 'all',
+    language = 'all',
+    toolType = 'all',
+    sort = 'relevant',
+  } = params;
+
+  const q = query.trim().toLowerCase();
+
+  let list = PUBLISHED_TOOLS.filter((tool) => {
+    if (country !== 'all' && tool.countries !== 'all' && !tool.countries.includes(country)) {
+      return false;
+    }
+    if (category !== 'all' && tool.category !== category && !tool.categories.includes(category)) {
+      return false;
+    }
+    if (
+      language !== 'all' &&
+      !tool.languages.some((l) => l.toLowerCase() === language.toLowerCase())
+    ) {
+      return false;
+    }
+    if (toolType !== 'all' && tool.toolType !== toolType) {
+      return false;
+    }
+    if (!q) return true;
+
+    const haystack = [
+      tool.name,
+      tool.shortTitle,
+      tool.description,
+      tool.categoryLabel,
+      tool.category,
+      ...tool.categories,
+      ...tool.languages,
+      tool.toolType,
+      tool.inputFormat,
+      tool.outputFormat,
+      ...tool.keywords,
+      tool.countries === 'all' ? 'all countries india usa uk canada australia germany france uae singapore japan' : tool.countries.join(' '),
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    return haystack.includes(q);
+  });
+
+  if (sort === 'alpha') {
+    list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sort === 'recent') {
+    list = [...list].sort((a, b) => b.dateAdded.localeCompare(a.dateAdded) || a.name.localeCompare(b.name));
+  } else if (q) {
+    list = [...list].sort((a, b) => {
+      const aName = a.name.toLowerCase().includes(q) ? 1 : 0;
+      const bName = b.name.toLowerCase().includes(q) ? 1 : 0;
+      if (aName !== bName) return bName - aName;
+      const aStart = a.name.toLowerCase().startsWith(q) ? 1 : 0;
+      const bStart = b.name.toLowerCase().startsWith(q) ? 1 : 0;
+      if (aStart !== bStart) return bStart - aStart;
+      return (b.popular ? 1 : 0) - (a.popular ? 1 : 0);
+    });
+  } else {
+    list = [...list].sort((a, b) => {
+      const scoreA = (a.featured ? 2 : 0) + (a.popular ? 1 : 0);
+      const scoreB = (b.featured ? 2 : 0) + (b.popular ? 1 : 0);
+      if (scoreA !== scoreB) return scoreB - scoreA;
+      return a.name.localeCompare(b.name);
+    });
+  }
+
+  return list;
 }

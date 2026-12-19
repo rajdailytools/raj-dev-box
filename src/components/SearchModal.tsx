@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { TOOLS } from '../data/tools';
-import { ARTICLES } from '../data/articles';
+import { filterTools } from '../data/tools';
 import { ToolIcon } from './ToolCard';
 
 export function SearchModal() {
@@ -14,152 +13,113 @@ export function SearchModal() {
 
   useEffect(() => {
     if (searchOpen) {
+      setTimeout(() => inputRef.current?.focus(), 20);
+    } else {
       setQuery('');
-      setTimeout(() => inputRef.current?.focus(), 40);
     }
   }, [searchOpen]);
 
-  const { matchedTools, matchedArticles } = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) {
-      return {
-        matchedTools: TOOLS.slice(0, 6),
-        matchedArticles: ARTICLES.slice(0, 4),
-      };
-    }
-
-    const matchedTools = TOOLS.filter(
-      (t) =>
-        t.name.toLowerCase().includes(q) ||
-        t.description.toLowerCase().includes(q) ||
-        t.categoryLabel.toLowerCase().includes(q) ||
-        t.keywords.some((k) => k.toLowerCase().includes(q))
-    );
-
-    const matchedArticles = ARTICLES.filter(
-      (a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.description.toLowerCase().includes(q) ||
-        a.category.toLowerCase().includes(q)
-    ).slice(0, 6);
-
-    return { matchedTools, matchedArticles };
+  const results = useMemo(() => {
+    return filterTools({ query, sort: 'relevant' }).slice(0, 12);
   }, [query]);
 
   if (!searchOpen) return null;
 
-  const go = (path: string) => {
+  const openTool = (slug: string) => {
     setSearchOpen(false);
-    navigate(path);
+    navigate(`/${slug}`);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#100B24]/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[#0B1220]/70 backdrop-blur-sm p-4 pt-16 sm:pt-24"
+      onClick={() => setSearchOpen(false)}
       role="dialog"
       aria-modal="true"
-      aria-label="Search RajDevBox"
-      onClick={() => setSearchOpen(false)}
+      aria-label="Search developer tools"
     >
       <div
-        className="w-full max-w-2xl rounded-[24px] bg-white dark:bg-[#171133] border border-violet-200 dark:border-violet-800/70 shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl rounded-[24px] border border-[#DCE4EF] dark:border-slate-700 bg-white dark:bg-[#111827] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-violet-100 dark:border-violet-900/60">
-          <Search className="w-5 h-5 text-[#7C3AED] dark:text-[#A78BFA] shrink-0" />
+        <div className="flex items-center gap-3 border-b border-[#DCE4EF] dark:border-slate-800 px-5 py-4">
+          <Search className="w-5 h-5 text-[#06B6D4] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 18 developer tools or 30 guides..."
-            className="w-full bg-transparent text-base text-[#1E1B4B] dark:text-white placeholder:text-slate-400 focus:outline-none"
+            placeholder="Search developer tools, code formatters, validators and converters..."
+            className="flex-1 bg-transparent text-sm sm:text-base text-[#172033] dark:text-white placeholder:text-[#64748B] focus:outline-none"
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear search"
+              className="p-1 text-[#64748B] hover:text-[#172033] dark:hover:text-white"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setSearchOpen(false)}
-            aria-label="Close search"
-            className="p-1.5 rounded-xl text-slate-400 hover:text-[#1E1B4B] dark:hover:text-white transition-colors"
+            className="rounded-lg border border-[#DCE4EF] dark:border-slate-700 px-2 py-1 text-[11px] font-semibold text-[#64748B]"
           >
-            <X className="w-5 h-5" />
+            ESC
           </button>
         </div>
 
-        <div className="max-h-[65vh] overflow-y-auto p-4 space-y-5">
-          {matchedTools.length === 0 && matchedArticles.length === 0 ? (
-            <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
-              No tools or articles matched &ldquo;{query}&rdquo;. Try searching JSON, Base64, Regex,
-              UUID, or CSS.
+        <div className="max-h-[60vh] overflow-y-auto p-3">
+          {results.length === 0 ? (
+            <div className="py-10 text-center space-y-2">
+              <p className="text-sm font-semibold text-[#172033] dark:text-white">No matching developer tools found</p>
+              <p className="text-xs text-[#64748B]">Try searching for JSON, XML, SQL, JWT, CSV, Base64, Regex, or Diff.</p>
             </div>
           ) : (
-            <>
-              {matchedTools.length > 0 && (
-                <div>
-                  <p className="px-3 mb-2 text-xs font-bold tracking-wider uppercase text-[#7C3AED] dark:text-[#A78BFA]">
-                    {query ? `Matching Tools (${matchedTools.length})` : 'Popular Developer Tools'}
-                  </p>
-                  <div className="space-y-1">
-                    {matchedTools.map((tool) => (
-                      <button
-                        key={tool.slug}
-                        type="button"
-                        onClick={() => go(`/${tool.slug}`)}
-                        className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-2xl text-left hover:bg-[#F5F3FF] dark:hover:bg-violet-950/60 transition-colors group"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="w-9 h-9 rounded-xl bg-[#F5F3FF] dark:bg-violet-950/80 text-[#7C3AED] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-                            <ToolIcon name={tool.iconName} className="w-4 h-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-[#1E1B4B] dark:text-white truncate">
-                              {tool.name}
-                            </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                              {tool.description}
-                            </p>
-                          </div>
-                        </div>
-                        <ArrowRight className="w-4 h-4 text-[#7C3AED] opacity-0 group-hover:opacity-100 shrink-0 transition-opacity" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {matchedArticles.length > 0 && (
-                <div>
-                  <p className="px-3 mb-2 text-xs font-bold tracking-wider uppercase text-[#06B6D4]">
-                    {query ? `Matching Articles (${matchedArticles.length})` : 'Developer Guides'}
-                  </p>
-                  <div className="space-y-1">
-                    {matchedArticles.map((article) => (
-                      <button
-                        key={article.slug}
-                        type="button"
-                        onClick={() => go(`/articles/${article.slug}`)}
-                        className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-2xl text-left hover:bg-[#F5F3FF] dark:hover:bg-violet-950/60 transition-colors group"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="w-9 h-9 rounded-xl bg-cyan-50 dark:bg-cyan-950/50 text-[#06B6D4] flex items-center justify-center shrink-0">
-                            <BookOpen className="w-4 h-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-[#1E1B4B] dark:text-white truncate">
-                              {article.title}
-                            </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                              {article.category} &middot; {article.readTime}
-                            </p>
-                          </div>
-                        </div>
-                        <ArrowRight className="w-4 h-4 text-[#06B6D4] opacity-0 group-hover:opacity-100 shrink-0 transition-opacity" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
+            <ul className="divide-y divide-[#DCE4EF]/60 dark:divide-slate-800/60">
+              {results.map((tool) => (
+                <li key={tool.slug}>
+                  <button
+                    type="button"
+                    onClick={() => openTool(tool.slug)}
+                    className="w-full flex items-center gap-3.5 rounded-xl p-3 text-left hover:bg-[#F4F8FF] dark:hover:bg-[#1E293B] transition-colors"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-[#0B1220] dark:bg-[#1E293B] text-[#22D3EE] flex items-center justify-center shrink-0">
+                      <ToolIcon name={tool.iconName} className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-[#172033] dark:text-white truncate">{tool.name}</span>
+                        <span className="text-[10px] font-bold uppercase text-[#2563EB] dark:text-[#22D3EE] shrink-0">
+                          {tool.categoryLabel}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
+                        {tool.inputFormat} → {tool.outputFormat} · {tool.countries === 'all' ? 'All Countries' : tool.countries.join(', ')}
+                      </p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#64748B] shrink-0" />
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
+        </div>
+
+        <div className="border-t border-[#DCE4EF] dark:border-slate-800 bg-[#F4F8FF] dark:bg-[#0B1220] px-5 py-2.5 flex items-center justify-between text-[11px] text-[#64748B]">
+          <span>Showing {results.length} published developer tools</span>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchOpen(false);
+              navigate(query ? `/tools?q=${encodeURIComponent(query)}` : '/tools');
+            }}
+            className="font-semibold text-[#2563EB] dark:text-[#22D3EE] hover:underline"
+          >
+            Open Full Filter Directory →
+          </button>
         </div>
       </div>
     </div>

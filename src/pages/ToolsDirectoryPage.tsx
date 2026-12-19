@@ -1,189 +1,262 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Bookmark, ChevronRight, Search, X } from 'lucide-react';
-import { TOOL_CATEGORIES, TOOLS, ToolCategorySlug } from '../data/tools';
-import { ToolCard } from '../components/ToolCard';
+import { useSearchParams } from 'react-router-dom';
+import { Filter, Search, SlidersHorizontal, X } from 'lucide-react';
 import { SeoHead, buildBreadcrumbSchema } from '../components/SeoHead';
-import { useApp } from '../context/AppContext';
+import { ToolCard } from '../components/ToolCard';
+import { COUNTRIES, COUNTRY_FLAG_EMOJI, isCountrySlug, type CountrySlug } from '../data/countries';
+import {
+  PROGRAMMING_LANGUAGE_OPTIONS,
+  TOOL_CATEGORIES,
+  TOOL_TYPE_OPTIONS,
+  filterTools,
+  type ToolCategorySlug,
+  type ToolSortOption,
+  type ToolType,
+} from '../data/tools';
 
 export function ToolsDirectoryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialQuery = searchParams.get('q') || '';
-  const initialSaved = searchParams.get('saved') === 'true';
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const [query, setQuery] = useState(initialQuery);
-  const [activeCategory, setActiveCategory] = useState<'all' | 'saved' | ToolCategorySlug>(
-    initialSaved ? 'saved' : 'all'
+  const query = searchParams.get('q') || '';
+  const countryParam = searchParams.get('country') || 'all';
+  const country: CountrySlug | 'all' = countryParam !== 'all' && isCountrySlug(countryParam) ? countryParam : 'all';
+  const category = (searchParams.get('category') as ToolCategorySlug | 'all') || 'all';
+  const language = searchParams.get('lang') || 'all';
+  const toolType = (searchParams.get('type') as ToolType | 'all') || 'all';
+  const sort = (searchParams.get('sort') as ToolSortOption) || 'relevant';
+
+  const updateParam = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (!value || value === 'all' || (key === 'sort' && value === 'relevant')) {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  const clearAll = () => setSearchParams({}, { replace: true });
+
+  const filtered = useMemo(
+    () => filterTools({ query, country, category, language, toolType, sort }),
+    [query, country, category, language, toolType, sort]
   );
-  const { bookmarks } = useApp();
 
-  const filteredTools = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return TOOLS.filter((tool) => {
-      if (activeCategory === 'saved' && !bookmarks.includes(tool.slug)) return false;
-      if (activeCategory !== 'all' && activeCategory !== 'saved' && tool.category !== activeCategory)
-        return false;
-      if (!q) return true;
-      return (
-        tool.name.toLowerCase().includes(q) ||
-        tool.description.toLowerCase().includes(q) ||
-        tool.categoryLabel.toLowerCase().includes(q) ||
-        tool.keywords.some((k) => k.toLowerCase().includes(q))
-      );
+  const activeFilters: { label: string; clear: () => void }[] = [];
+  if (query) activeFilters.push({ label: `Search: "${query}"`, clear: () => updateParam('q', '') });
+  if (country !== 'all') {
+    const c = COUNTRIES.find((x) => x.slug === country);
+    activeFilters.push({
+      label: `Country: ${COUNTRY_FLAG_EMOJI[country]} ${c?.shortName || country}`,
+      clear: () => updateParam('country', 'all'),
     });
-  }, [query, activeCategory, bookmarks]);
-
-  const schemas = useMemo(
-    () => [
-      buildBreadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'All Tools', path: '/tools' },
-      ]),
-    ],
-    []
-  );
+  }
+  if (category !== 'all') {
+    const cat = TOOL_CATEGORIES.find((x) => x.slug === category);
+    activeFilters.push({ label: `Category: ${cat?.name || category}`, clear: () => updateParam('category', 'all') });
+  }
+  if (language !== 'all') activeFilters.push({ label: `Language: ${language}`, clear: () => updateParam('lang', 'all') });
+  if (toolType !== 'all') {
+    const t = TOOL_TYPE_OPTIONS.find((x) => x.value === toolType);
+    activeFilters.push({ label: `Type: ${t?.label || toolType}`, clear: () => updateParam('type', 'all') });
+  }
 
   return (
     <>
       <SeoHead
-        title="All 18 Free Online Developer Tools | RajDevBox"
-        description="Browse all 18 client-side developer tools on RajDevBox: JSON Formatter, Validator, HTML/CSS/JS Formatters & Minifiers, Base64, URL, UUID, Regex, Timestamp, SHA Hash & Color Converter."
+        title="All Developer Tools – Search & Filter Directory | RajDevBox"
+        description="Search and filter all 29 free browser-side developer tools by country, category, programming language, and tool type."
         path="/tools"
-        schemas={schemas}
+        schemas={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Tools', path: '/tools' },
+          ]),
+        ]}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">
-          <Link to="/" className="hover:text-[#7C3AED] dark:hover:text-[#A78BFA]">
-            Home
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#1E1B4B] dark:text-white font-semibold">All Tools</span>
-        </nav>
-
-        <div className="max-w-3xl">
-          <p className="text-xs font-extrabold tracking-wider uppercase text-[#7C3AED] dark:text-[#A78BFA]">
-            Complete Developer Suite
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-6">
+        <div className="space-y-2">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-[#2563EB] dark:text-[#22D3EE]">
+            Complete Directory
           </p>
-          <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold text-[#1E1B4B] dark:text-white">
-            All 18 Free Developer Tools
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1220] dark:text-white">
+            Developer Tools Directory
           </h1>
-          <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            Every utility runs locally in your browser with real parsers, instant feedback, and
-            zero server uploads.
+          <p className="text-sm sm:text-base text-[#64748B] dark:text-slate-300 max-w-2xl">
+            Combine search keywords, country, category, programming language, tool type, and sorting to find the exact utility you need.
           </p>
         </div>
 
-        {/* Search & Category Filter Bar */}
-        <div className="mt-8 space-y-4">
-          <div className="relative max-w-xl">
-            <Search className="w-5 h-5 text-[#7C3AED] dark:text-[#A78BFA] absolute left-4 top-1/2 -translate-y-1/2" />
+        {/* Search + Mobile Filter Toggle */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#06B6D4] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                if (e.target.value) {
-                  setSearchParams({ q: e.target.value }, { replace: true });
-                } else {
-                  setSearchParams({}, { replace: true });
-                }
-              }}
-              placeholder="Filter tools by name, language, or task..."
-              aria-label="Filter developer tools"
-              className="w-full pl-12 pr-10 py-3.5 rounded-2xl bg-white dark:bg-[#171133] border border-violet-200 dark:border-violet-800/70 text-sm text-[#1E1B4B] dark:text-white placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40 focus:border-[#7C3AED]"
+              onChange={(e) => updateParam('q', e.target.value)}
+              placeholder="Search developer tools, code formatters, validators and converters..."
+              className="w-full rounded-2xl border border-[#DCE4EF] dark:border-slate-700 bg-white dark:bg-[#111827] pl-11 pr-10 py-3 text-sm text-[#172033] dark:text-white placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#06B6D4]/50"
             />
             {query && (
               <button
                 type="button"
-                onClick={() => {
-                  setQuery('');
-                  setSearchParams({}, { replace: true });
-                }}
-                aria-label="Clear filter"
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#1E1B4B] dark:hover:text-white"
+                onClick={() => updateParam('q', '')}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#172033] dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className="sm:hidden inline-flex items-center justify-center gap-2 rounded-2xl border border-[#DCE4EF] dark:border-slate-700 bg-white dark:bg-[#111827] px-4 py-3 text-sm font-semibold text-[#172033] dark:text-white"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-[#2563EB] dark:text-[#22D3EE]" />
+            Filters {activeFilters.length > 0 ? `(${activeFilters.length})` : ''}
+          </button>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveCategory('all')}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
-                activeCategory === 'all'
-                  ? 'bg-[#7C3AED] text-white shadow-sm'
-                  : 'bg-white dark:bg-[#171133] text-slate-600 dark:text-slate-300 border border-violet-100 dark:border-violet-900/60 hover:border-[#7C3AED]'
-              }`}
+        {/* Filter Controls */}
+        <div
+          className={`${
+            mobileFiltersOpen ? 'grid' : 'hidden sm:grid'
+          } grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 rounded-2xl border border-[#DCE4EF] dark:border-slate-800 bg-white dark:bg-[#111827] p-4`}
+        >
+          <label className="space-y-1 text-xs font-semibold text-[#64748B] dark:text-slate-400">
+            <span>Country</span>
+            <select
+              value={country}
+              onChange={(e) => updateParam('country', e.target.value)}
+              className="w-full rounded-xl border border-[#DCE4EF] dark:border-slate-700 bg-[#F4F8FF] dark:bg-[#0B1220] px-3 py-2 text-xs font-semibold text-[#172033] dark:text-white"
             >
-              All Tools ({TOOLS.length})
-            </button>
+              <option value="all">All Countries</option>
+              {COUNTRIES.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {COUNTRY_FLAG_EMOJI[c.slug]} {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
 
-            {bookmarks.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setActiveCategory('saved')}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
-                  activeCategory === 'saved'
-                    ? 'bg-[#7C3AED] text-white shadow-sm'
-                    : 'bg-white dark:bg-[#171133] text-slate-600 dark:text-slate-300 border border-violet-100 dark:border-violet-900/60 hover:border-[#7C3AED]'
-                }`}
-              >
-                <Bookmark className="w-3.5 h-3.5 fill-current" />
-                <span>Saved ({bookmarks.length})</span>
-              </button>
-            )}
+          <label className="space-y-1 text-xs font-semibold text-[#64748B] dark:text-slate-400">
+            <span>Category</span>
+            <select
+              value={category}
+              onChange={(e) => updateParam('category', e.target.value)}
+              className="w-full rounded-xl border border-[#DCE4EF] dark:border-slate-700 bg-[#F4F8FF] dark:bg-[#0B1220] px-3 py-2 text-xs font-semibold text-[#172033] dark:text-white"
+            >
+              <option value="all">All Categories</option>
+              {TOOL_CATEGORIES.map((cat) => (
+                <option key={cat.slug} value={cat.slug}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </label>
 
-            {TOOL_CATEGORIES.map((cat) => (
+          <label className="space-y-1 text-xs font-semibold text-[#64748B] dark:text-slate-400">
+            <span>Programming Language</span>
+            <select
+              value={language}
+              onChange={(e) => updateParam('lang', e.target.value)}
+              className="w-full rounded-xl border border-[#DCE4EF] dark:border-slate-700 bg-[#F4F8FF] dark:bg-[#0B1220] px-3 py-2 text-xs font-semibold text-[#172033] dark:text-white"
+            >
+              <option value="all">All Languages</option>
+              {PROGRAMMING_LANGUAGE_OPTIONS.map((lang) => (
+                <option key={lang} value={lang}>
+                  {lang}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="space-y-1 text-xs font-semibold text-[#64748B] dark:text-slate-400">
+            <span>Tool Type</span>
+            <select
+              value={toolType}
+              onChange={(e) => updateParam('type', e.target.value)}
+              className="w-full rounded-xl border border-[#DCE4EF] dark:border-slate-700 bg-[#F4F8FF] dark:bg-[#0B1220] px-3 py-2 text-xs font-semibold text-[#172033] dark:text-white"
+            >
+              <option value="all">All Tools</option>
+              {TOOL_TYPE_OPTIONS.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="space-y-1 text-xs font-semibold text-[#64748B] dark:text-slate-400">
+            <span>Sort By</span>
+            <select
+              value={sort}
+              onChange={(e) => updateParam('sort', e.target.value)}
+              className="w-full rounded-xl border border-[#DCE4EF] dark:border-slate-700 bg-[#F4F8FF] dark:bg-[#0B1220] px-3 py-2 text-xs font-semibold text-[#172033] dark:text-white"
+            >
+              <option value="relevant">Most Relevant</option>
+              <option value="recent">Recently Added</option>
+              <option value="alpha">Alphabetical (A–Z)</option>
+            </select>
+          </label>
+        </div>
+
+        {/* Active Filter Summary */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#172033] dark:text-white">
+              <Filter className="w-3.5 h-3.5 text-[#06B6D4]" />
+              {filtered.length} {filtered.length === 1 ? 'tool' : 'tools'} found
+            </span>
+            {activeFilters.map((af) => (
               <button
-                key={cat.slug}
+                key={af.label}
                 type="button"
-                onClick={() => setActiveCategory(cat.slug)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
-                  activeCategory === cat.slug
-                    ? 'bg-[#7C3AED] text-white shadow-sm'
-                    : 'bg-white dark:bg-[#171133] text-slate-600 dark:text-slate-300 border border-violet-100 dark:border-violet-900/60 hover:border-[#7C3AED]'
-                }`}
+                onClick={af.clear}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#DCE4EF] dark:border-slate-700 bg-white dark:bg-[#1E293B] px-2.5 py-1 font-semibold text-[#2563EB] dark:text-[#22D3EE] hover:border-rose-400 hover:text-rose-500 transition-colors"
               >
-                {cat.name}
+                {af.label}
+                <X className="w-3 h-3" />
               </button>
             ))}
           </div>
-        </div>
-
-        {/* Results Grid */}
-        <div className="mt-8">
-          {filteredTools.length === 0 ? (
-            <div className="rounded-[24px] bg-white dark:bg-[#171133] border border-violet-100 dark:border-violet-900/50 p-10 text-center">
-              <p className="text-base font-bold text-[#1E1B4B] dark:text-white">
-                No tools matched your filter
-              </p>
-              <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-                Clear the search box or switch back to All Tools to browse all 18 utilities.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  setActiveCategory('all');
-                  setSearchParams({}, { replace: true });
-                }}
-                className="mt-5 px-5 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-sm font-semibold transition-colors"
-              >
-                Reset Filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredTools.map((tool) => (
-                <ToolCard key={tool.slug} tool={tool} />
-              ))}
-            </div>
+          {activeFilters.length > 0 && (
+            <button
+              type="button"
+              onClick={clearAll}
+              className="text-xs font-semibold text-[#64748B] hover:text-[#2563EB] dark:hover:text-[#22D3EE] hover:underline"
+            >
+              Clear All Filters
+            </button>
           )}
         </div>
+
+        {/* Tool Results */}
+        {filtered.length === 0 ? (
+          <div className="rounded-[24px] border border-[#DCE4EF] dark:border-slate-800 bg-white dark:bg-[#111827] py-16 px-6 text-center space-y-3">
+            <p className="text-lg font-bold text-[#0B1220] dark:text-white">No tools match your selected filters</p>
+            <p className="text-sm text-[#64748B] max-w-md mx-auto">
+              Try broadening your search keyword or clearing one of the active filters above.
+            </p>
+            <button
+              type="button"
+              onClick={clearAll}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-4 py-2 text-xs font-bold text-white"
+            >
+              Clear All Filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {filtered.map((tool) => (
+              <ToolCard key={tool.slug} tool={tool} />
+            ))}
+          </div>
+        )}
       </div>
     </>
   );

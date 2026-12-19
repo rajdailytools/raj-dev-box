@@ -1,113 +1,103 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlignLeft,
   ArrowRight,
   Bookmark,
   Braces,
   CheckCircle2,
   Clock,
+  Code,
   Code2,
+  Database,
   FileCode,
+  FileCode2,
   FileJson,
+  FileSpreadsheet,
   Fingerprint,
+  GitCompare,
+  KeyRound,
   Link2,
   Lock,
   Minimize2,
   Paintbrush,
   Palette,
+  Pilcrow,
   Regex,
   ShieldCheck,
+  Shrink,
   Sparkles,
+  Table2,
+  Type,
   Unlink,
   Unlock,
   Zap,
 } from 'lucide-react';
-import { ToolDefinition } from '../data/tools';
+import type { ToolDefinition, ToolIconName } from '../data/tools';
 import { useApp } from '../context/AppContext';
 
-export function ToolIcon({
-  name,
-  className = 'w-5 h-5',
-}: {
-  name: ToolDefinition['iconName'];
-  className?: string;
-}) {
+export function ToolIcon({ name, className = 'w-5 h-5' }: { name: ToolIconName; className?: string }) {
   switch (name) {
-    case 'Braces':
-      return <Braces className={className} />;
-    case 'CheckCircle2':
-      return <CheckCircle2 className={className} />;
-    case 'FileCode':
-      return <FileCode className={className} />;
-    case 'Paintbrush':
-      return <Paintbrush className={className} />;
-    case 'FileJson':
-      return <FileJson className={className} />;
-    case 'Minimize2':
-      return <Minimize2 className={className} />;
-    case 'Code2':
-      return <Code2 className={className} />;
-    case 'Sparkles':
-      return <Sparkles className={className} />;
-    case 'Zap':
-      return <Zap className={className} />;
-    case 'Lock':
-      return <Lock className={className} />;
-    case 'Unlock':
-      return <Unlock className={className} />;
-    case 'Link2':
-      return <Link2 className={className} />;
-    case 'Unlink':
-      return <Unlink className={className} />;
-    case 'Fingerprint':
-      return <Fingerprint className={className} />;
-    case 'Regex':
-      return <Regex className={className} />;
-    case 'Clock':
-      return <Clock className={className} />;
-    case 'ShieldCheck':
-      return <ShieldCheck className={className} />;
-    case 'Palette':
-      return <Palette className={className} />;
-    default:
-      return <Code2 className={className} />;
+    case 'Braces': return <Braces className={className} />;
+    case 'CheckCircle2': return <CheckCircle2 className={className} />;
+    case 'FileCode': return <FileCode className={className} />;
+    case 'Paintbrush': return <Paintbrush className={className} />;
+    case 'FileJson': return <FileJson className={className} />;
+    case 'Minimize2': return <Minimize2 className={className} />;
+    case 'Code2': return <Code2 className={className} />;
+    case 'Sparkles': return <Sparkles className={className} />;
+    case 'Zap': return <Zap className={className} />;
+    case 'Lock': return <Lock className={className} />;
+    case 'Unlock': return <Unlock className={className} />;
+    case 'Link2': return <Link2 className={className} />;
+    case 'Unlink': return <Unlink className={className} />;
+    case 'Fingerprint': return <Fingerprint className={className} />;
+    case 'Regex': return <Regex className={className} />;
+    case 'Clock': return <Clock className={className} />;
+    case 'ShieldCheck': return <ShieldCheck className={className} />;
+    case 'Palette': return <Palette className={className} />;
+    case 'FileCode2': return <FileCode2 className={className} />;
+    case 'Database': return <Database className={className} />;
+    case 'Shrink': return <Shrink className={className} />;
+    case 'Code': return <Code className={className} />;
+    case 'KeyRound': return <KeyRound className={className} />;
+    case 'GitCompare': return <GitCompare className={className} />;
+    case 'FileSpreadsheet': return <FileSpreadsheet className={className} />;
+    case 'Table2': return <Table2 className={className} />;
+    case 'AlignLeft': return <AlignLeft className={className} />;
+    case 'Type': return <Type className={className} />;
+    case 'Pilcrow': return <Pilcrow className={className} />;
+    default: return <Code2 className={className} />;
   }
 }
 
-interface ToolCardProps {
-  tool: ToolDefinition;
-}
-
-export function ToolCard({ tool }: ToolCardProps) {
+export function ToolCard({ tool }: { tool: ToolDefinition }) {
   const { isBookmarked, toggleBookmark } = useApp();
   const saved = isBookmarked(tool.slug);
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-[24px] bg-white dark:bg-[#171133] border border-violet-100 dark:border-violet-900/50 p-6 shadow-sm hover:shadow-xl hover:shadow-violet-600/10 hover:-translate-y-1 transition-all duration-200">
+    <article className="group relative flex flex-col justify-between rounded-[20px] border border-[#DCE4EF] dark:border-slate-800 bg-white dark:bg-[#111827] p-5 shadow-sm hover:shadow-lg hover:shadow-[#2563EB]/10 hover:border-[#06B6D4] dark:hover:border-[#06B6D4]/70 hover:-translate-y-0.5 transition-all duration-200">
       <div>
-        {/* Exact RajToolBox top row: tinted icon box on left, unboxed uppercase category label + bookmark button on right */}
-        <div className="flex items-start justify-between gap-3">
-          <Link
-            to={`/${tool.slug}`}
-            className="w-12 h-12 rounded-2xl bg-[#F5F3FF] dark:bg-violet-950/80 text-[#7C3AED] dark:text-[#A78BFA] flex items-center justify-center shrink-0 group-hover:bg-[#7C3AED] group-hover:text-white transition-colors duration-200"
-            aria-label={`Open ${tool.name}`}
-          >
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0B1220] via-[#1E293B] to-[#2563EB] dark:from-[#1E293B] dark:to-[#2563EB] flex items-center justify-center text-[#67E8F9] shadow-sm shrink-0">
             <ToolIcon name={tool.iconName} className="w-5 h-5" />
-          </Link>
-
-          <div className="flex items-center gap-2.5 pt-1">
-            <span className="text-[11px] font-bold tracking-wider text-[#7C3AED] dark:text-[#A78BFA] uppercase">
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-bold tracking-wider uppercase text-[#2563EB] dark:text-[#22D3EE]">
               {tool.categoryLabel}
             </span>
             <button
               type="button"
-              onClick={() => toggleBookmark(tool.slug)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleBookmark(tool.slug);
+              }}
               aria-label={saved ? `Remove ${tool.name} from bookmarks` : `Bookmark ${tool.name}`}
-              title={saved ? 'Remove bookmark' : 'Bookmark tool'}
-              className={`p-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] ${
+              className={`p-1.5 rounded-lg transition-colors ${
                 saved
-                  ? 'text-[#7C3AED] dark:text-[#A78BFA]'
-                  : 'text-slate-400 hover:text-[#7C3AED] dark:text-slate-500 dark:hover:text-[#A78BFA]'
+                  ? 'text-[#8B5CF6] bg-[#8B5CF6]/10'
+                  : 'text-[#64748B] hover:text-[#2563EB] dark:hover:text-[#22D3EE] hover:bg-[#F4F8FF] dark:hover:bg-[#1E293B]'
               }`}
             >
               <Bookmark className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
@@ -115,28 +105,25 @@ export function ToolCard({ tool }: ToolCardProps) {
           </div>
         </div>
 
-        {/* Title & Description */}
-        <Link to={`/${tool.slug}`} className="block mt-5 focus-visible:outline-none">
-          <h3 className="text-[19px] font-bold text-[#1E1B4B] dark:text-white group-hover:text-[#7C3AED] dark:group-hover:text-[#A78BFA] transition-colors leading-snug">
+        <h3 className="text-[16px] font-bold text-[#172033] dark:text-white leading-snug group-hover:text-[#2563EB] dark:group-hover:text-[#22D3EE] transition-colors">
+          <Link to={`/${tool.slug}`} className="focus:outline-none">
+            <span className="absolute inset-0 rounded-[20px]" aria-hidden="true" />
             {tool.name}
-          </h3>
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-2">
-            {tool.description}
-          </p>
-        </Link>
+          </Link>
+        </h3>
+
+        <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[#64748B] dark:text-slate-300 line-clamp-2">
+          {tool.description}
+        </p>
       </div>
 
-      {/* Exact RajToolBox footer divider inside card */}
-      <div className="mt-6 pt-4 border-t border-violet-100/90 dark:border-violet-900/50 flex items-center justify-between gap-2">
-        <Link
-          to={`/${tool.slug}`}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#7C3AED] dark:text-[#A78BFA] group-hover:gap-2 transition-all whitespace-nowrap"
-        >
-          <span>Open Tool</span>
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-        <span className="text-[11px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase whitespace-nowrap">
-          100% FREE
+      <div className="mt-5 pt-3 border-t border-[#DCE4EF]/70 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+        <span className="font-mono text-[11px] text-[#64748B] dark:text-slate-400 truncate">
+          {tool.languages.slice(0, 2).join(' · ')}
+        </span>
+        <span className="inline-flex items-center gap-1 font-semibold text-[#2563EB] dark:text-[#22D3EE] shrink-0">
+          Open Tool
+          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
         </span>
       </div>
     </article>

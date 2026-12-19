@@ -1,378 +1,302 @@
 import React, { useState } from 'react';
-import {
-  AlertCircle,
-  Check,
-  Copy,
-  Download,
-  Loader2,
-  Minimize2,
-  RotateCcw,
-} from 'lucide-react';
+import { Minimize2, AlertCircle } from 'lucide-react';
 import {
   byteLength,
-  downloadTextFile,
   formatBytes,
-  minifyCssSafe,
-  minifyHtmlSafe,
-  minifyJsWithTerser,
+  minifyCssCode,
+  minifyHtmlCode,
+  minifyJavaScriptCode,
+  sortJsonKeys,
 } from '../utils/devEngines';
+import {
+  CopyButton,
+  DownloadButton,
+  EDITOR_TEXTAREA_CLASS,
+  MetricTile,
+  PRIMARY_ACTION_CLASS,
+  ResetButton,
+} from './ToolUiPrimitives';
 
-type MinifyLanguage = 'js' | 'css' | 'html' | 'json';
-
-const MINIFY_SAMPLES: Record<MinifyLanguage, string> = {
-  js: `// Calculate total cart price with optional discount
-export function calculateCartTotal(items, discountRate = 0) {
-  if (!Array.isArray(items) || items.length === 0) {
-    return 0;
-  }
-
-  const subtotal = items.reduce((accumulator, item) => {
-    return accumulator + item.price * item.quantity;
-  }, 0);
-
-  const discountAmount = subtotal * Math.min(Math.max(discountRate, 0), 1);
-  return Number((subtotal - discountAmount).toFixed(2));
-}`,
-  css: `/* RajDevBox Card Component Styles */
-.dev-tool-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background-color: #ffffff;
-  border: 1px solid #ede9fe;
-  border-radius: 24px;
-  padding: 24px;
-  width: calc(100% - 2rem);
+function SavingsBar({ input, output }: { input: string; output: string }) {
+  if (!output) return null;
+  const orig = byteLength(input);
+  const next = byteLength(output);
+  const saved = Math.max(0, orig - next);
+  const pct = orig > 0 ? ((saved / orig) * 100).toFixed(1) : '0.0';
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      <MetricTile label="Original" value={formatBytes(orig)} />
+      <MetricTile label="Minified" value={formatBytes(next)} accent />
+      <MetricTile label="Saved" value={`${pct}%`} />
+    </div>
+  );
 }
 
-.dev-tool-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 25px -5px rgba(124, 58, 237, 0.12);
-}`,
-  html: `<!-- Hero Section Markup -->
-<section class="hero-wrapper">
-  <div class="container">
-    <h1>Free Online Developer Tools</h1>
-    <p>Format, validate, minify, and encode directly in your browser.</p>
-    <pre><code>const status = "preserved whitespace";</code></pre>
-  </div>
-</section>`,
-  json: `{
-  "name": "RajDevBox",
-  "domain": "https://rajdevbox.online",
-  "founder": "Raj Singh Sengar",
-  "tools": [
-    "JSON Formatter",
-    "Code Minifier",
-    "Hash Generator"
-  ]
-}`,
-};
+export function CodeMinifierTool() {
+  const samples = {
+    html: '<!-- Header comment -->\n<div class="box">\n  <h1>  RajDevBox  </h1>\n  <p> Fast developer tools </p>\n</div>',
+    css: '/* Theme tokens */\n.panel {\n  background: #0B1220;\n  color: #F4F8FF;\n  padding: 20px;\n}',
+    javascript: '// Compute total\nexport function sumItems(items) {\n  return items.reduce((acc, value) => acc + value, 0);\n}',
+    json: '{\n  "name": "RajDevBox",\n  "tools": 29,\n  "clientSide": true\n}',
+  };
 
-export function MinifierTool({
-  fixedLanguage,
-}: {
-  fixedLanguage?: MinifyLanguage;
-}) {
-  const [lang, setLang] = useState<MinifyLanguage>(fixedLanguage ?? 'js');
-  const [input, setInput] = useState<string>(MINIFY_SAMPLES[fixedLanguage ?? 'js']);
+  const [mode, setMode] = useState<'html' | 'css' | 'javascript' | 'json'>('javascript');
+  const [input, setInput] = useState(samples.javascript);
   const [output, setOutput] = useState('');
-  const [removeHtmlComments, setRemoveHtmlComments] = useState(true);
-  const [collapseHtmlWhitespace, setCollapseHtmlWhitespace] = useState(true);
-  const [jsCompress, setJsCompress] = useState(true);
-  const [jsMangle, setJsMangle] = useState(true);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const activeLang = fixedLanguage ?? lang;
-
-  const originalBytes = byteLength(input);
-  const minifiedBytes = output ? byteLength(output) : 0;
-  const savedBytes = output ? Math.max(0, originalBytes - minifiedBytes) : 0;
-  const savedPct =
-    output && originalBytes > 0
-      ? (((originalBytes - minifiedBytes) / originalBytes) * 100).toFixed(1)
-      : '0.0';
-
-  const handleLanguageSwitch = (next: MinifyLanguage) => {
-    setLang(next);
-    setInput(MINIFY_SAMPLES[next]);
-    setOutput('');
-    setError(null);
-  };
-
-  const handleMinify = async () => {
-    setError(null);
-    if (!input.trim()) {
-      setError('Please enter source code to minify.');
-      setOutput('');
-      return;
-    }
-
-    setLoading(true);
+  const runMinify = async () => {
+    setError('');
+    setBusy(true);
     try {
-      let result = '';
-      if (activeLang === 'js') {
-        result = await minifyJsWithTerser(input, {
-          compress: jsCompress,
-          mangle: jsMangle,
-        });
-      } else if (activeLang === 'css') {
-        result = minifyCssSafe(input);
-      } else if (activeLang === 'html') {
-        result = minifyHtmlSafe(input, {
-          removeComments: removeHtmlComments,
-          collapseWhitespace: collapseHtmlWhitespace,
-        });
-      } else {
-        result = JSON.stringify(JSON.parse(input));
-      }
-      setOutput(result);
+      if (mode === 'html') setOutput(minifyHtmlCode(input));
+      else if (mode === 'css') setOutput(minifyCssCode(input));
+      else if (mode === 'javascript') setOutput(await minifyJavaScriptCode(input));
+      else setOutput(JSON.stringify(JSON.parse(input)));
     } catch (err) {
-      const e = err as Error & { line?: number; col?: number };
-      const loc = e.line !== undefined ? ` (Line ${e.line}, Column ${e.col ?? 0})` : '';
-      setError(`${e.message || 'Syntax error during minification.'}${loc}`);
       setOutput('');
+      setError(err instanceof Error ? err.message : 'Minification failed.');
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   };
-
-  const handleCopy = async () => {
-    if (!output) return;
-    await navigator.clipboard.writeText(output);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  };
-
-  const langLabel =
-    activeLang === 'js'
-      ? 'JavaScript'
-      : activeLang === 'css'
-      ? 'CSS'
-      : activeLang === 'html'
-      ? 'HTML'
-      : 'JSON';
-
-  const ext = activeLang === 'js' ? 'min.js' : activeLang === 'css' ? 'min.css' : activeLang === 'html' ? 'min.html' : 'min.json';
 
   return (
-    <div className="space-y-5">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-violet-100 dark:border-violet-900/50">
-        <div className="flex flex-wrap items-center gap-3">
-          {!fixedLanguage && (
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F5F3FF] dark:bg-[#100B24] border border-violet-100 dark:border-violet-900/60">
-              {(['js', 'css', 'html', 'json'] as MinifyLanguage[]).map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => handleLanguageSwitch(item)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase transition-colors ${
-                    activeLang === item
-                      ? 'bg-[#7C3AED] text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-[#7C3AED]'
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {activeLang === 'js' && (
-            <div className="flex flex-wrap items-center gap-4">
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={jsCompress}
-                  onChange={(e) => setJsCompress(e.target.checked)}
-                  className="w-4 h-4 accent-[#7C3AED]"
-                />
-                <span>AST Compress</span>
-              </label>
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={jsMangle}
-                  onChange={(e) => setJsMangle(e.target.checked)}
-                  className="w-4 h-4 accent-[#7C3AED]"
-                />
-                <span>Mangle Local Variables</span>
-              </label>
-            </div>
-          )}
-
-          {activeLang === 'html' && (
-            <div className="flex flex-wrap items-center gap-4">
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={removeHtmlComments}
-                  onChange={(e) => setRemoveHtmlComments(e.target.checked)}
-                  className="w-4 h-4 accent-[#7C3AED]"
-                />
-                <span>Remove Comments</span>
-              </label>
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={collapseHtmlWhitespace}
-                  onChange={(e) => setCollapseHtmlWhitespace(e.target.checked)}
-                  className="w-4 h-4 accent-[#7C3AED]"
-                />
-                <span>Collapse Whitespace</span>
-              </label>
-            </div>
-          )}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-xl border border-[#DCE4EF] dark:border-slate-700 bg-white dark:bg-[#1E293B] p-1 gap-1">
+          {(['html', 'css', 'javascript', 'json'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => { setMode(m); setInput(samples[m]); setOutput(''); setError(''); }}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase transition-colors ${
+                mode === m
+                  ? 'bg-[#0B1220] dark:bg-[#2563EB] text-white'
+                  : 'text-[#64748B] dark:text-slate-300 hover:text-[#172033] dark:hover:text-white'
+              }`}
+            >
+              {m === 'javascript' ? 'JS' : m}
+            </button>
+          ))}
         </div>
-
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setInput(MINIFY_SAMPLES[activeLang]);
-              setOutput('');
-              setError(null);
-            }}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F5F3FF] dark:bg-violet-950/60 text-[#7C3AED] dark:text-[#A78BFA]"
-          >
-            Load Sample
+          <button type="button" onClick={runMinify} disabled={busy} className={PRIMARY_ACTION_CLASS}>
+            <Minimize2 className="w-4 h-4" />
+            {busy ? 'Minifying...' : 'Minify Code'}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setInput('');
-              setOutput('');
-              setError(null);
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Size Savings Telemetry Bar */}
-      {output && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-2xl bg-[#F5F3FF] dark:bg-[#100B24] border border-violet-100 dark:border-violet-900/50 p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Original Size
-            </p>
-            <p className="mt-1 text-base font-bold font-mono tabular-nums text-[#1E1B4B] dark:text-white">
-              {formatBytes(originalBytes)}
-            </p>
-          </div>
-          <div className="rounded-2xl bg-[#F5F3FF] dark:bg-[#100B24] border border-violet-100 dark:border-violet-900/50 p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Minified Size
-            </p>
-            <p className="mt-1 text-base font-bold font-mono tabular-nums text-[#7C3AED] dark:text-[#A78BFA]">
-              {formatBytes(minifiedBytes)}
-            </p>
-          </div>
-          <div className="rounded-2xl bg-[#F5F3FF] dark:bg-[#100B24] border border-violet-100 dark:border-violet-900/50 p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Bytes Saved
-            </p>
-            <p className="mt-1 text-base font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
-              {formatBytes(savedBytes)}
-            </p>
-          </div>
-          <div className="rounded-2xl bg-[#F5F3FF] dark:bg-[#100B24] border border-violet-100 dark:border-violet-900/50 p-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Reduction
-            </p>
-            <p className="mt-1 text-base font-bold font-mono tabular-nums text-[#06B6D4]">
-              {savedPct}%
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Dual Editors */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-            <label htmlFor="min-input">Source {langLabel}</label>
-            <span className="font-mono tabular-nums">{formatBytes(originalBytes)}</span>
-          </div>
-          <textarea
-            id="min-input"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={`Paste ${langLabel} code here...`}
-            spellCheck={false}
-            rows={12}
-            className="w-full rounded-2xl bg-[#F5F3FF]/60 dark:bg-[#100B24] border border-violet-200/80 dark:border-violet-800/70 p-4 font-mono text-[13px] leading-relaxed text-[#1E1B4B] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40 focus:border-[#7C3AED]"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-            <label htmlFor="min-output">Minified {langLabel}</label>
-            <span className="font-mono tabular-nums">
-              {output ? formatBytes(minifiedBytes) : 'Waiting for input'}
-            </span>
-          </div>
-          <textarea
-            id="min-output"
-            value={output}
-            readOnly
-            placeholder={`Minified ${langLabel} will appear here...`}
-            spellCheck={false}
-            rows={12}
-            className="w-full rounded-2xl bg-[#F5F3FF]/40 dark:bg-[#0C081B] border border-violet-200/80 dark:border-violet-800/70 p-4 font-mono text-[13px] leading-relaxed text-[#1E1B4B] dark:text-cyan-100 focus:outline-none"
-          />
+          <ResetButton onClick={() => { setInput(''); setOutput(''); setError(''); }} />
         </div>
       </div>
 
       {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-3 p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-sm text-red-700 dark:text-red-300"
-        >
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-          <span className="font-mono text-xs sm:text-sm">{error}</span>
+        <div className="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          {error}
         </div>
       )}
 
-      {/* Action Buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          disabled={loading}
-          onClick={handleMinify}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#7C3AED] hover:bg-[#6D28D9] disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-violet-600/20 transition-colors cursor-pointer"
-        >
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Minimize2 className="w-4 h-4" />}
-          <span>{loading ? 'Minifying...' : `Minify ${langLabel}`}</span>
-        </button>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            disabled={!output}
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F5F3FF] dark:bg-violet-950/70 text-[#7C3AED] dark:text-[#A78BFA] disabled:opacity-40 text-xs font-semibold"
-          >
-            {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-            <span>{copied ? 'Copied' : 'Copy Minified'}</span>
-          </button>
-          <button
-            type="button"
-            disabled={!output}
-            onClick={() => downloadTextFile(output, `output.${ext}`)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F5F3FF] dark:bg-violet-950/70 text-[#7C3AED] dark:text-[#A78BFA] disabled:opacity-40 text-xs font-semibold"
-          >
-            <Download className="w-4 h-4" />
-            <span>Download .{ext}</span>
-          </button>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <textarea value={input} onChange={(e) => setInput(e.target.value)} className={EDITOR_TEXTAREA_CLASS} spellCheck={false} />
+        <div className="space-y-2">
+          <div className="flex justify-end gap-2">
+            <CopyButton text={output} />
+            <DownloadButton text={output} filename={`minified.${mode === 'javascript' ? 'js' : mode}`} />
+          </div>
+          <textarea value={output} readOnly className={EDITOR_TEXTAREA_CLASS} placeholder="Minified output appears here..." spellCheck={false} />
         </div>
       </div>
+      <SavingsBar input={input} output={output} />
+    </div>
+  );
+}
+
+export function HtmlMinifierTool() {
+  const sample = '<!-- Main Hero -->\n<section class="hero">\n  <h1>  RajDevBox Developer Tools  </h1>\n  <pre>  keep   spacing  </pre>\n</section>';
+  const [input, setInput] = useState(sample);
+  const [output, setOutput] = useState('');
+  const [removeComments, setRemoveComments] = useState(true);
+  const [collapseWhitespace, setCollapseWhitespace] = useState(true);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#64748B] dark:text-slate-300">
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={removeComments} onChange={(e) => setRemoveComments(e.target.checked)} className="accent-[#2563EB]" />
+            Remove comments
+          </label>
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={collapseWhitespace} onChange={(e) => setCollapseWhitespace(e.target.checked)} className="accent-[#2563EB]" />
+            Collapse whitespace
+          </label>
+        </div>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => setOutput(minifyHtmlCode(input, { removeComments, collapseWhitespace }))} className={PRIMARY_ACTION_CLASS}>
+            <Minimize2 className="w-4 h-4" />
+            Minify HTML
+          </button>
+          <ResetButton onClick={() => { setInput(''); setOutput(''); }} />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <textarea value={input} onChange={(e) => setInput(e.target.value)} className={EDITOR_TEXTAREA_CLASS} spellCheck={false} />
+        <div className="space-y-2">
+          <div className="flex justify-end gap-2">
+            <CopyButton text={output} />
+            <DownloadButton text={output} filename="minified.html" mime="text/html;charset=utf-8" />
+          </div>
+          <textarea value={output} readOnly className={EDITOR_TEXTAREA_CLASS} spellCheck={false} />
+        </div>
+      </div>
+      <SavingsBar input={input} output={output} />
+    </div>
+  );
+}
+
+export function CssMinifierTool() {
+  const sample = '/* Button style */\n.btn {\n  background: #2563EB;\n  color: #FFFFFF;\n  padding: 12px 20px;\n  border-radius: 10px;\n}';
+  const [input, setInput] = useState(sample);
+  const [output, setOutput] = useState('');
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={() => setOutput(minifyCssCode(input))} className={PRIMARY_ACTION_CLASS}>
+          <Minimize2 className="w-4 h-4" />
+          Minify CSS
+        </button>
+        <ResetButton onClick={() => { setInput(''); setOutput(''); }} />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <textarea value={input} onChange={(e) => setInput(e.target.value)} className={EDITOR_TEXTAREA_CLASS} spellCheck={false} />
+        <div className="space-y-2">
+          <div className="flex justify-end gap-2">
+            <CopyButton text={output} />
+            <DownloadButton text={output} filename="minified.css" mime="text/css;charset=utf-8" />
+          </div>
+          <textarea value={output} readOnly className={EDITOR_TEXTAREA_CLASS} spellCheck={false} />
+        </div>
+      </div>
+      <SavingsBar input={input} output={output} />
+    </div>
+  );
+}
+
+export function JavaScriptMinifierTool() {
+  const sample = '/**\n * Greet a developer\n */\nexport function greetDeveloper(developerName, regionCode) {\n  const message = `Welcome ${developerName} (${regionCode})`;\n  return message;\n}';
+  const [input, setInput] = useState(sample);
+  const [output, setOutput] = useState('');
+  const [mangle, setMangle] = useState(true);
+  const [dropComments, setDropComments] = useState(true);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const run = async () => {
+    setError('');
+    setBusy(true);
+    try {
+      setOutput(await minifyJavaScriptCode(input, { mangle, dropComments }));
+    } catch (err) {
+      setOutput('');
+      setError(err instanceof Error ? err.message : 'Unable to minify JavaScript.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-4 text-xs font-semibold text-[#64748B] dark:text-slate-300">
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={mangle} onChange={(e) => setMangle(e.target.checked)} className="accent-[#2563EB]" />
+            Mangle identifiers
+          </label>
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={dropComments} onChange={(e) => setDropComments(e.target.checked)} className="accent-[#2563EB]" />
+            Strip comments
+          </label>
+        </div>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={run} disabled={busy} className={PRIMARY_ACTION_CLASS}>
+            <Minimize2 className="w-4 h-4" />
+            {busy ? 'Minifying...' : 'Minify JS'}
+          </button>
+          <ResetButton onClick={() => { setInput(''); setOutput(''); setError(''); }} />
+        </div>
+      </div>
+      {error && (
+        <div className="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-300">
+          {error}
+        </div>
+      )}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <textarea value={input} onChange={(e) => setInput(e.target.value)} className={EDITOR_TEXTAREA_CLASS} spellCheck={false} />
+        <div className="space-y-2">
+          <div className="flex justify-end gap-2">
+            <CopyButton text={output} />
+            <DownloadButton text={output} filename="minified.js" mime="application/javascript;charset=utf-8" />
+          </div>
+          <textarea value={output} readOnly className={EDITOR_TEXTAREA_CLASS} spellCheck={false} />
+        </div>
+      </div>
+      <SavingsBar input={input} output={output} />
+    </div>
+  );
+}
+
+export function JsonMinifierTool() {
+  const sample = `{\n  "platform": "RajDevBox",\n  "domain": "rajdevbox.online",\n  "toolsOnly": true,\n  "countries": [\n    "india",\n    "usa",\n    "uk",\n    "germany",\n    "japan"\n  ]\n}`;
+  const [input, setInput] = useState(sample);
+  const [output, setOutput] = useState('');
+  const [sortKeys, setSortKeys] = useState(false);
+  const [error, setError] = useState('');
+
+  const run = () => {
+    setError('');
+    try {
+      const parsed = JSON.parse(input);
+      const data = sortKeys ? sortJsonKeys(parsed) : parsed;
+      setOutput(JSON.stringify(data));
+    } catch (err) {
+      setOutput('');
+      setError(err instanceof Error ? err.message : 'Invalid JSON.');
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#64748B] dark:text-slate-300 cursor-pointer">
+          <input type="checkbox" checked={sortKeys} onChange={(e) => setSortKeys(e.target.checked)} className="accent-[#2563EB]" />
+          Sort object keys A–Z
+        </label>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={run} className={PRIMARY_ACTION_CLASS}>
+            <Minimize2 className="w-4 h-4" />
+            Minify JSON
+          </button>
+          <ResetButton onClick={() => { setInput(''); setOutput(''); setError(''); }} />
+        </div>
+      </div>
+      {error && (
+        <div className="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-300">
+          {error}
+        </div>
+      )}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <textarea value={input} onChange={(e) => setInput(e.target.value)} className={EDITOR_TEXTAREA_CLASS} spellCheck={false} />
+        <div className="space-y-2">
+          <div className="flex justify-end gap-2">
+            <CopyButton text={output} />
+            <DownloadButton text={output} filename="minified.json" mime="application/json" />
+          </div>
+          <textarea value={output} readOnly className={EDITOR_TEXTAREA_CLASS} spellCheck={false} />
+        </div>
+      </div>
+      <SavingsBar input={input} output={output} />
     </div>
   );
 }

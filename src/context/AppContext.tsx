@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { isCountrySlug, type CountrySlug } from '../data/countries';
 
 interface AppContextValue {
   darkMode: boolean;
@@ -8,12 +9,19 @@ interface AppContextValue {
   isBookmarked: (slug: string) => boolean;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
+  preferredCountry: CountrySlug | null;
+  rememberCountry: boolean;
+  setCountryPreference: (slug: CountrySlug | null, remember?: boolean) => void;
+  setRememberCountry: (remember: boolean) => void;
+  clearCountryPreference: () => void;
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 const THEME_KEY = 'rajdevbox_theme';
 const BOOKMARKS_KEY = 'rajdevbox_bookmarks';
+const COUNTRY_KEY = 'rajdevbox_country';
+const REMEMBER_COUNTRY_KEY = 'rajdevbox_remember_country';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -30,9 +38,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [bookmarks, setBookmarks] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem(BOOKMARKS_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
+    }
+  });
+
+  const [rememberCountry, setRememberCountryState] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(REMEMBER_COUNTRY_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const [preferredCountry, setPreferredCountry] = useState<CountrySlug | null>(() => {
+    try {
+      const remember = localStorage.getItem(REMEMBER_COUNTRY_KEY) === 'true';
+      if (!remember) return null;
+      const saved = localStorage.getItem(COUNTRY_KEY);
+      return saved && isCountrySlug(saved) ? saved : null;
+    } catch {
+      return null;
     }
   });
 
@@ -61,6 +89,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [bookmarks]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem(REMEMBER_COUNTRY_KEY, rememberCountry ? 'true' : 'false');
+      if (rememberCountry && preferredCountry) {
+        localStorage.setItem(COUNTRY_KEY, preferredCountry);
+      } else if (!rememberCountry) {
+        localStorage.removeItem(COUNTRY_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [rememberCountry, preferredCountry]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -83,6 +124,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const isBookmarked = (slug: string) => bookmarks.includes(slug);
 
+  const setCountryPreference = (slug: CountrySlug | null, remember?: boolean) => {
+    setPreferredCountry(slug);
+    const shouldRemember = remember !== undefined ? remember : rememberCountry;
+    if (remember !== undefined) {
+      setRememberCountryState(remember);
+    }
+    try {
+      if (shouldRemember && slug) {
+        localStorage.setItem(REMEMBER_COUNTRY_KEY, 'true');
+        localStorage.setItem(COUNTRY_KEY, slug);
+      } else if (!slug) {
+        localStorage.removeItem(COUNTRY_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
+  const setRememberCountry = (remember: boolean) => {
+    setRememberCountryState(remember);
+  };
+
+  const clearCountryPreference = () => {
+    setPreferredCountry(null);
+    try {
+      localStorage.removeItem(COUNTRY_KEY);
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -93,6 +165,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         isBookmarked,
         searchOpen,
         setSearchOpen,
+        preferredCountry,
+        rememberCountry,
+        setCountryPreference,
+        setRememberCountry,
+        clearCountryPreference,
       }}
     >
       {children}

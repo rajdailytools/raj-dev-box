@@ -1,48 +1,25 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "vite",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
   "trailingSlash": false,
   "headers": [
     {
       "source": "/sitemap.xml",
       "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/xml; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        }
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=3600" },
+        { "key": "X-Robots-Tag", "value": "noindex" }
       ]
     },
     {
       "source": "/robots.txt",
       "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/plain; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=3600" }
       ]
     }
   ],
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "/api/:path*"
-    },
-    {
-      "source": "/((?!api/|assets/|src/assets/|sitemap\\.xml$|robots\\.txt$|favicon\\.ico$|.*\\.xml$|.*\\.txt$|.*\\.json$|.*\\.ico$|.*\\.png$|.*\\.jpg$|.*\\.webp$|.*\\.svg$|.*\\.css$|.*\\.js$).*)",
+      "source": "/((?!api/|assets/|images/|sitemap\\.xml$|robots\\.txt$|favicon\\.ico$|.*\\.(?:js|css|map|json|xml|txt|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|eot)$).*)",
       "destination": "/index.html"
     }
   ]

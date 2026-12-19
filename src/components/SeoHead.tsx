@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import heroWorkspaceImg from '../assets/images/hero_dev_workspace_1797623734469.jpg';
+import devWorkflowImg from '../assets/images/dev_workflow_visual_1797623735096.jpg';
+import browserPrivacyImg from '../assets/images/browser_privacy_visual_1797623735586.jpg';
 
 export const SITE_URL = 'https://rajdevbox.online';
 export const SITE_NAME = 'RajDevBox';
@@ -7,16 +10,15 @@ export const NETWORK_NAME = 'RajToolBox Network';
 export const CONTACT_EMAIL = 'contact@rajdevbox.online';
 
 export const ASSETS = {
-  heroWorkspace: '/src/assets/images/hero_dev_workspace_1796874193620.jpg',
-  devWorkflow: '/src/assets/images/dev_workflow_visual_1796874120055.jpg',
-  browserPrivacy: '/src/assets/images/browser_privacy_visual_1796874119218.jpg',
+  heroWorkspace: heroWorkspaceImg,
+  devWorkflow: devWorkflowImg,
+  browserPrivacy: browserPrivacyImg,
 } as const;
 
 interface SeoHeadProps {
   title: string;
   description: string;
   path: string;
-  type?: 'website' | 'article';
   schemas?: Record<string, unknown>[];
   noindex?: boolean;
 }
@@ -31,14 +33,7 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   el.setAttribute('content', content);
 }
 
-export function SeoHead({
-  title,
-  description,
-  path,
-  type = 'website',
-  schemas = [],
-  noindex = false,
-}: SeoHeadProps) {
+export function SeoHead({ title, description, path, schemas = [], noindex = false }: SeoHeadProps) {
   useEffect(() => {
     const cleanPath = path === '/' ? '/' : path.startsWith('/') ? path : `/${path}`;
     const canonicalUrl = `${SITE_URL}${cleanPath}`;
@@ -47,7 +42,7 @@ export function SeoHead({
     upsertMeta('name', 'description', description);
     upsertMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
     upsertMeta('property', 'og:site_name', SITE_NAME);
-    upsertMeta('property', 'og:type', type);
+    upsertMeta('property', 'og:type', 'website');
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', canonicalUrl);
@@ -63,7 +58,6 @@ export function SeoHead({
     }
     canonical.setAttribute('href', canonicalUrl);
 
-    // Clear previously injected dynamic JSON-LD blocks
     const existingScripts = document.head.querySelectorAll('script[data-rajdevbox-schema="true"]');
     existingScripts.forEach((node) => node.remove());
 
@@ -79,7 +73,7 @@ export function SeoHead({
       const scripts = document.head.querySelectorAll('script[data-rajdevbox-schema="true"]');
       scripts.forEach((node) => node.remove());
     };
-  }, [title, description, path, type, schemas, noindex]);
+  }, [title, description, path, schemas, noindex]);
 
   return null;
 }
@@ -90,14 +84,8 @@ export function buildOrganizationSchema() {
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    founder: {
-      '@type': 'Person',
-      name: FOUNDER_NAME,
-    },
-    parentOrganization: {
-      '@type': 'Organization',
-      name: NETWORK_NAME,
-    },
+    founder: { '@type': 'Person', name: FOUNDER_NAME },
+    parentOrganization: { '@type': 'Organization', name: NETWORK_NAME },
     email: CONTACT_EMAIL,
   };
 }
@@ -109,11 +97,8 @@ export function buildWebSiteSchema() {
     name: SITE_NAME,
     url: SITE_URL,
     description:
-      'Powerful online developer tools for formatting, validating, converting, encoding and optimizing code.',
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_NAME,
-    },
+      'Free online developer tools for formatting, validating, converting, encoding, decoding, and optimizing code locally in your browser.',
+    publisher: { '@type': 'Organization', name: SITE_NAME },
   };
 }
 
@@ -137,10 +122,7 @@ export function buildFaqSchema(faqs: { question: string; answer: string }[]) {
     mainEntity: faqs.map((faq) => ({
       '@type': 'Question',
       name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
     })),
   };
 }

@@ -1,6 +1,6 @@
 {
   "name": "RajDevBox",
-  "description": "Powerful online developer tools for formatting, validating, converting, encoding and optimizing code. Built by Raj Singh Sengar as part of the RajToolBox Network.",
+  "description": "Free, fast, client-side online developer tools for formatting, validating, converting, encoding, decoding, and optimizing code worldwide. Part of the RajToolBox Network.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
